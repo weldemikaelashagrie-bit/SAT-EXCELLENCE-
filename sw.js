@@ -1,6 +1,6 @@
 const CACHE_SCOPE_KEY = self.registration.scope.replace(/[^a-z0-9]/gi, '-');
 const CACHE_PREFIX = 'sat-excellence-shell-' + CACHE_SCOPE_KEY + '-';
-const CACHE_NAME = CACHE_PREFIX + 'v237';
+const CACHE_NAME = CACHE_PREFIX + 'v239';
 const APP_SHELL = [
   './',
   './index.html',
@@ -19,10 +19,15 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     await cache.addAll(APP_SHELL);
-    // Cache the Supabase client when online so the app shell can still load offline.
+    // Use a CORS request so the response is cacheable and readable; no-cors
+    // produces an opaque response that Cache.add() rejects.
     await Promise.all(CDN_ASSETS.map(async url => {
-      try { await cache.add(new Request(url, {mode: 'no-cors'})); }
-      catch (error) { console.warn('Optional offline library cache failed:', error); }
+      try {
+        const request = new Request(url, {mode: 'cors', credentials: 'omit'});
+        const response = await fetch(request);
+        if (!response.ok) throw new Error('CDN request returned HTTP ' + response.status);
+        await cache.put(request, response.clone());
+      } catch (error) { console.warn('Optional offline library cache failed:', error); }
     }));
     await self.skipWaiting();
   })());
@@ -49,7 +54,7 @@ self.addEventListener('fetch', event => {
       if (cached) return cached;
       try {
         const fresh = await fetch(request);
-        if (fresh && (fresh.ok || fresh.type === 'opaque')) await cache.put(request, fresh.clone());
+        if (fresh && fresh.ok && fresh.type !== 'opaque') await cache.put(request, fresh.clone());
         return fresh;
       } catch (_) {
         return new Response('Supabase client is not cached. Connect to the internet and reload once.', {status: 503, headers: {'Content-Type':'text/plain'}});
@@ -61,15 +66,23 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin) return;
 
   if (request.mode === 'navigate') {
-    event.respondWith((async () => {
-      try {
-        const fresh = await fetch(request);
+    const refresh = fetch(request).then(async fresh => {
+      if (fresh && fresh.ok) {
         const cache = await caches.open(CACHE_NAME);
-        cache.put('./index.html', fresh.clone());
-        return fresh;
-      } catch (_) {
-        return (await caches.match(request)) || (await caches.match('./index.html'));
+        await cache.put('./index.html', fresh.clone());
       }
+      return fresh;
+    }).catch(() => null);
+    event.waitUntil(refresh.then(() => undefined));
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = (await cache.match('./index.html')) || (await cache.match(request));
+      if (cached) return cached;
+      const fresh = await refresh;
+      if (fresh) return fresh;
+      return new Response('The app has not been cached on this device yet. Connect to the internet and reload once.', {
+        status: 503, headers: {'Content-Type':'text/plain'}
+      });
     })());
     return;
   }
@@ -81,7 +94,7 @@ self.addEventListener('fetch', event => {
       const fresh = await fetch(request);
       if (fresh && fresh.ok) {
         const cache = await caches.open(CACHE_NAME);
-        cache.put(request, fresh.clone());
+        await cache.put(request, fresh.clone());
       }
       return fresh;
     } catch (_) {

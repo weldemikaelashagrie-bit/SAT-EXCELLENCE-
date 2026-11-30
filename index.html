@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>SAT EXCELLENCE v2.37</title>
+<title>SAT EXCELLENCE v2.39</title>
 <style>
 :root{--navy:#172554;--blue:#2563eb;--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#475569;--line:#d7deea;--green:#15803d;--red:#b91c1c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -23,6 +23,27 @@ h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}
 label{display:block;font-weight:650;font-size:13px;margin:11px 0 5px}
 input,select,textarea{width:100%;border:1px solid #cfd5df;border-radius:9px;padding:11px;font:inherit;background:white;color:var(--ink)}
 textarea{min-height:80px;resize:vertical}
+.rich-editor-shell{border:1px solid #cfd5df;border-radius:10px;background:#fff;overflow:hidden;margin:4px 0 10px}
+.rich-editor-toolbar{display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:7px;background:#f8fafc;border-bottom:1px solid #dbe2ea}
+.rich-editor-toolbar button{min-width:34px;min-height:33px;padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#1e293b;font:inherit;font-weight:700;line-height:1}
+.rich-editor-toolbar button:active{background:#dbeafe;border-color:#60a5fa}
+.rich-editor-toolbar .rich-tool-separator{width:1px;height:24px;background:#cbd5e1;margin:0 2px}
+.rich-editor-toolbar label{display:inline-flex;align-items:center;gap:4px;margin:0 2px;font-size:11px;font-weight:650;color:#475569}
+.rich-editor-toolbar input[type=color]{width:32px;height:30px;padding:2px;border:1px solid #cbd5e1;border-radius:6px;background:#fff}
+.rich-editor{min-height:82px;max-height:340px;overflow:auto;padding:11px;color:var(--ink);font:inherit;line-height:1.55;outline:none;overflow-wrap:anywhere;white-space:normal}
+.rich-editor:focus{box-shadow:inset 0 0 0 2px #93c5fd}
+.rich-editor:empty:before{content:attr(data-placeholder);color:#94a3b8;pointer-events:none}
+.rich-content{overflow-wrap:anywhere;white-space:normal;font-weight:500}
+.rich-content p{margin:0 0 .5em}.rich-content p:last-child{margin-bottom:0}
+.rich-content ul,.rich-content ol{margin:.35em 0 .55em;padding-left:1.5em}
+.rich-content li{margin:.15em 0}
+.rich-content mark{padding:0 .08em;border-radius:2px}
+body.dark-theme .rich-editor-shell{background:#0f1a30;border-color:#53647f}
+body.dark-theme .rich-editor-toolbar{background:#15223a;border-color:#53647f}
+body.dark-theme .rich-editor-toolbar button{background:#1b2b46;color:#f1f5f9;border-color:#53647f}
+body.dark-theme .rich-editor-toolbar label{color:#cbd5e1}
+body.dark-theme .rich-editor{color:#f1f5f9}
+@media(max-width:520px){.rich-editor-toolbar{gap:4px;padding:6px}.rich-editor-toolbar button{min-width:32px;min-height:32px;padding:5px 7px}.rich-editor{min-height:92px}}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button.primary,.action{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:11px 14px;font:inherit;font-weight:650}
 button.secondary{background:#dbeafe;color:#1e3a8a;border:1px solid #93c5fd;border-radius:9px;padding:10px 13px;font:inherit;font-weight:600}
@@ -35,7 +56,7 @@ button:disabled{opacity:.45}
 .progress-chart{display:flex;align-items:flex-end;gap:10px;min-height:190px;padding:18px 8px 4px;border-bottom:1px solid var(--line);overflow-x:auto}.progress-point{flex:1;min-width:42px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;height:160px}.progress-value{font-size:11px;font-weight:700;color:var(--text)}.progress-bar-wrap{height:120px;width:100%;display:flex;align-items:flex-end;justify-content:center}.progress-bar{width:min(34px,75%);min-height:3px;background:var(--blue);border-radius:6px 6px 0 0}.progress-date{font-size:10px;color:var(--muted);white-space:nowrap}.chart-empty{padding:22px;text-align:center;color:var(--muted);font-size:13px}
 .question{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;background:#fff}
 .qmeta{color:var(--muted);font-size:12px;margin-bottom:7px}.qhead{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}.qnumber{flex:0 0 34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#dbeafe;color:#1d4ed8;font-weight:800;font-size:15px}.qbody{flex:1;min-width:0}.option{display:block;padding:10px;border:1px solid var(--line);border-radius:9px;margin:8px 0;font-weight:400}
-.option input{width:auto;margin:0 0 0 9px;vertical-align:middle}.option input[type="radio"]{accent-color:#16a34a}.option-letter{display:inline;font-weight:800;font-size:14px;color:var(--text);margin-right:0;vertical-align:middle}.option.exam-selected,.option.selected{background:#dbeafe;border:2px solid #2563eb;color:#1e3a8a;font-weight:650;box-shadow:0 0 0 2px #2563eb22}.correct,.option.correct{border-color:#16a34a;background:#dcfce7;color:#14532d}.incorrect,.option.incorrect{border-color:#e11d48;background:#ffe4e6;color:#9f1239}.qbody>strong,.question>h3,.option{font-size:var(--reading-font-size,15px);line-height:var(--reading-line-height,1.5)}
+.option input{width:auto;margin:0 0 0 9px;vertical-align:middle}.option input[type="radio"]{accent-color:#16a34a}.option-letter{display:inline;font-weight:800;font-size:14px;color:var(--text);margin-right:0;vertical-align:middle}.option.exam-selected,.option.selected{background:#dbeafe;border:2px solid #2563eb;color:#1e3a8a;font-weight:650;box-shadow:0 0 0 2px #2563eb22}.correct,.option.correct{border-color:#16a34a;background:#dcfce7;color:#14532d}.incorrect,.option.incorrect{border-color:#e11d48;background:#ffe4e6;color:#9f1239}.qbody>strong,.qbody>.rich-content,.question>h3,.option{font-size:var(--reading-font-size,15px);line-height:var(--reading-line-height,1.5)}
 body.dark-theme .option.exam-selected,body.dark-theme .option.selected{background:#203d70;border:2px solid #93c5fd;color:#eff6ff;box-shadow:0 0 0 2px #93c5fd33}body.dark-theme .correct,body.dark-theme .option.correct{background:#123b32;border-color:#4ade80;color:#dcfce7}body.dark-theme .incorrect,body.dark-theme .option.incorrect{background:#4a2030;border-color:#fb7185;color:#ffe4e6}
 .notice{padding:11px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;color:#1e40af;font-size:13px}
 .explanation-block{margin:12px 0 0;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#f8fafc}.explanation-block h4{font-size:13px;margin:0 0 5px;color:#1e40af}.explanation-block p{margin:0;white-space:pre-wrap;line-height:1.6}.explanation-section{margin-top:10px}.explanation-section:first-child{margin-top:0}
@@ -94,7 +115,7 @@ button.secondary{background:#EEF2FF;color:#3730A3;border-color:#C7D2FE}
 .setting-toggle input{width:18px;height:18px;margin:0;accent-color:var(--blue)}
 body.compact-layout .card{padding:11px;margin-bottom:10px}body.compact-layout .question{padding:10px;margin:8px 0}
 body.hide-explanations .explanation-block{display:none!important}
-body.hide-exam-grid .exam-nav,body.hide-exam-grid .exam-review-list{display:none!important}
+body.hide-exam-grid .exam-nav{display:none!important}
 body.high-contrast{--ink:#080D1C;--muted:#27364F;--line:#64748B}
 body.high-contrast .card,body.high-contrast .question{border-width:2px}
 body.reduce-motion *,body.reduce-motion *:before,body.reduce-motion *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
@@ -122,8 +143,8 @@ body{line-height:var(--reading-line-height,1.5)}
  <div class="contact-details" aria-label="Contact SAT EXCELLENCE"><h3>Contact Us</h3><p class="muted">Phone: <a href="tel:0947568575">0947568575</a></p><p class="muted">Telegram: <a href="https://t.me/weldemikael_12" target="_blank" rel="noopener noreferrer">@weldemikael_12</a></p></div>
  </div></div>
 
-<header><h1>SAT EXCELLENCE</h1><p>Ethiopian ESSLCE • Scholastic Aptitude Practice • v2.37</p></header>
-<div class="auth-userbar" id="authUserBar" style="display:none"><span id="signedInLabel"></span><button class="secondary" type="button" onclick="satSignOut()">Sign out</button></div>
+<header><h1>SAT EXCELLENCE</h1><p>Ethiopian ESSLCE • Scholastic Aptitude Practice • v2.39</p></header>
+<div class="auth-userbar" id="authUserBar" style="display:none"><span id="signedInLabel"></span><button class="secondary" id="satSignOutButton" type="button" onclick="satSignOut()" style="display:none">Sign out</button></div>
 <nav>
 <button class="active" data-tab="home">Home</button>
 <button data-tab="adminStudents" id="adminStudentsTab" style="display:none">Student approvals</button>
@@ -226,17 +247,17 @@ body{line-height:var(--reading-line-height,1.5)}
     <div><label for="qYear">Examination year *</label><input id="qYear" required placeholder="e.g. 2018 E.C."></div>
    </div>
    <label for="qDifficulty">Difficulty level</label><select id="qDifficulty"><option value="">Not classified</option><option value="Easy">Easy</option><option value="Medium">Medium</option><option value="Hard">Hard</option> <option value="Very hard">Very hard</option></select>
-   <label for="qText">Question *</label><textarea id="qText" required placeholder="Enter the complete question"></textarea>
+   <label for="qText">Question *</label><textarea id="qText" data-rich-text="true" required placeholder="Enter the complete question"></textarea>
    <label>Answer choices * (at least 2)</label><div id="officialOptions"></div>
    <div class="actions"><button type="button" class="secondary" onclick="addOfficialOption()">+ Add option</button><button type="button" class="secondary" onclick="removeOfficialOption()">− Remove last option</button></div>
    <label for="qAnswer">Correct answer *</label><select id="qAnswer" required></select>
    <hr><h3>Question explanation</h3>
    <p class="muted">Write each part separately. Main concept and step-by-step explanation are strongly recommended.</p>
-   <label for="qConcept">Main concept</label><textarea id="qConcept" placeholder="What concept or principle does this question test?"></textarea>
-   <label for="qSteps">Step-by-step explanation</label><textarea id="qSteps" placeholder="Explain how to reach the correct answer, step by step."></textarea>
-   <label for="qOther">Why are the other choices wrong? (optional)</label><textarea id="qOther" placeholder="Explain why the other options are incorrect."></textarea>
-   <label for="qTrick">Examiner's trick (optional)</label><textarea id="qTrick" placeholder="What trap or misconception might the examiner be testing?"></textarea>
-   <label for="qTakeaway">Important lesson (optional)</label><textarea id="qTakeaway" placeholder="What should the student remember from this question?"></textarea>
+   <label for="qConcept">Main concept</label><textarea id="qConcept" data-rich-text="true" placeholder="What concept or principle does this question test?"></textarea>
+   <label for="qSteps">Step-by-step explanation</label><textarea id="qSteps" data-rich-text="true" placeholder="Explain how to reach the correct answer, step by step."></textarea>
+   <label for="qOther">Why are the other choices wrong? (optional)</label><textarea id="qOther" data-rich-text="true" placeholder="Explain why the other options are incorrect."></textarea>
+   <label for="qTrick">Examiner's trick (optional)</label><textarea id="qTrick" data-rich-text="true" placeholder="What trap or misconception might the examiner be testing?"></textarea>
+   <label for="qTakeaway">Important lesson (optional)</label><textarea id="qTakeaway" data-rich-text="true" placeholder="What should the student remember from this question?"></textarea>
    <div class="actions"><button class="primary" id="saveQuestionBtn" type="submit">Save question</button><button class="secondary" type="reset">Clear form</button><button class="secondary" id="cancelEditBtn" type="button" onclick="cancelEdit()" style="display:none">Cancel edit</button></div>
   </form>
  </div>
@@ -253,14 +274,14 @@ body{line-height:var(--reading-line-height,1.5)}
 
 <section id="privateQuestions" class="panel">
  <div class="card">
-  <h2>Private Questions</h2>
-  <p class="muted">Your imported questions are private to your administrator account. They do not enter the official Question Bank, Annual Questions, Practice Mode, or Exam Mode until you deliberately transfer them.</p>
+  <h2>My Private Questions</h2>
+  <p class="muted">These questions belong only to the signed-in account. Each student can manage their own private questions. They never enter the shared Question Bank, Annual Collections, Practice Mode, or Exam Mode unless an administrator separately adds an administrator-owned question through the administrator controls.</p>
   <div class="actions">
-   <button class="primary" type="button" onclick="document.getElementById('importFile').click()">Import JSON / CSV</button>
+   <button class="primary" type="button" onclick="document.getElementById('privateQuestionImportFile').click()">Import my JSON / CSV</button>
    <button class="secondary" type="button" onclick="loadPrivateQuestions()">Refresh</button>
-   <button class="secondary" type="button" onclick="exportPrivateQuestions()">Export private file</button>
+   <button class="secondary" type="button" onclick="exportPrivateQuestions()">Export my private file</button>
   </div>
-  <p id="privateQuestionsStatus" class="muted" aria-live="polite">Private staging is account-specific.</p>
+  <p id="privateQuestionsStatus" class="muted" aria-live="polite">Only your own account's private questions are shown here. Student accounts have no transfer controls.</p>
  </div>
  <div id="privateQuestionsList"></div>
 </section>
@@ -297,11 +318,11 @@ body{line-height:var(--reading-line-height,1.5)}
    <label for="sPart">Part *</label><select id="sPart" required><option value="">Choose part</option><option>English</option><option>Maths</option></select>
    <label for="sTopic">Topic *</label><input id="sTopic" required placeholder="e.g. Analogies, Number patterns">
    <label for="sYear">Examination year *</label><input id="sYear" required placeholder="e.g. 2018 E.C.">
-   <label for="sText">Question *</label><textarea id="sText" required placeholder="Enter the complete question"></textarea>
+   <label for="sText">Question *</label><textarea id="sText" data-rich-text="true" required placeholder="Enter the complete question"></textarea>
    <label>Answer choices * (at least 2)</label><div id="submissionOptions"></div>
    <div class="actions"><button type="button" class="secondary" onclick="addSubmissionOption()">+ Add option</button><button type="button" class="secondary" onclick="removeSubmissionOption()">− Remove last option</button></div>
    <label for="sAnswer">Proposed correct answer (optional)</label><select id="sAnswer"><option value="">I don't know / leave for administrator</option></select>
-   <label for="sExplanation">Explanation or notes (optional)</label><textarea id="sExplanation" placeholder="How did you solve it? Write how you solved it or add helpful notes."></textarea>
+   <label for="sExplanation">Explanation or notes (optional)</label><textarea id="sExplanation" data-rich-text="true" placeholder="How did you solve it? Write how you solved it or add helpful notes."></textarea>
    <div class="actions"><button class="primary" type="submit">Submit for review</button><button class="secondary" type="reset">Clear form</button></div>
   </form>
  </div>
@@ -395,6 +416,7 @@ body{line-height:var(--reading-line-height,1.5)}
 </main>
 <div class="filter-backdrop" id="filterBackdrop" onclick="if(event.target===this)closeFilterSheet()"><div class="filter-sheet" role="dialog" aria-modal="true" aria-labelledby="filterSheetTitle"><div class="sheet-handle"></div><h2 id="filterSheetTitle">Choose filter</h2><p class="muted" id="filterSheetHint">Tap one option</p><div class="sheet-options" id="filterSheetOptions"></div><div class="sheet-footer"><button class="secondary" onclick="clearCurrentFilter()">Clear selection</button><button class="primary" onclick="closeFilterSheet()">Done</button></div></div></div>
 <input id="importFile" type="file" accept=".json,.csv,application/json,text/csv" hidden>
+<input id="privateQuestionImportFile" type="file" accept=".json,.csv,application/json,text/csv" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const ACTIVE_EXAM_KEY='sat_excellence_active_exam_v1';
@@ -420,8 +442,120 @@ function saveScores(){try{localStorage.setItem(SCORE_KEY,JSON.stringify(scoreHis
 function save(){try{localStorage.setItem(KEY,JSON.stringify(questions));renderAll();return true}catch(e){alert('Could not save to this browser storage. Your latest change may not be saved. Create a backup if possible. Error: '+e.message);return false}}
 function uid(){return 'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function explanationDetailsFromForm(){return {concept:val('qConcept').trim(),steps:val('qSteps').trim(),otherChoices:val('qOther').trim(),examinerTrick:val('qTrick').trim(),takeaway:val('qTakeaway').trim()}}
-function renderExplanation(q){let d=q.explanationDetails||{};let parts=[['Main concept',d.concept],['Step-by-step explanation',d.steps],['Why other choices are wrong',d.otherChoices], ["Examiner's trick",d.examinerTrick],['Important lesson',d.takeaway]].filter(x=>String(x[1]||'').trim());if(!parts.length&&q.explanation)parts=[['Explanation',q.explanation]];if(!parts.length)return '';return '<div class="explanation-block">'+parts.map(x=>'<section class="explanation-section"><h4>'+esc(x[0])+'</h4><p>'+esc(x[1])+'</p></section>').join('')+'</div>'}
+
+// Rich writing tools are deliberately self-contained and dependency-free.
+// Only harmless text-formatting elements and color styles are retained.
+const RICH_ALLOWED_TAGS=new Set(['B','STRONG','I','EM','U','S','DEL','BR','P','DIV','UL','OL','LI','SPAN','MARK','SUB','SUP','FONT']);
+function safeRichColor(value){
+ const v=String(value||'').trim();
+ if(!v)return '';
+ if(/^#[0-9a-f]{3,8}$/i.test(v)||/^rgba?\(\s*[\d.% ,/]+\)$/i.test(v))return v;
+ if(/^(black|white|red|green|blue|yellow|orange|purple|pink|gray|grey|navy|teal|maroon)$/i.test(v))return v;
+ return '';
+}
+function sanitizeRichHtml(source){
+ const template=document.createElement('template');
+ template.innerHTML=String(source??'');
+ function clean(node){
+  if(node.nodeType===Node.TEXT_NODE)return document.createTextNode(node.nodeValue||'');
+  if(node.nodeType!==Node.ELEMENT_NODE)return document.createDocumentFragment();
+  const tag=node.tagName;
+  if(!RICH_ALLOWED_TAGS.has(tag)){
+   const fragment=document.createDocumentFragment();
+   [...node.childNodes].forEach(child=>fragment.append(clean(child)));
+   return fragment;
+  }
+  const safeTag=tag==='FONT'?'SPAN':tag.toLowerCase();
+  const element=document.createElement(safeTag);
+  if(tag==='SPAN'||tag==='FONT'){
+   const color=safeRichColor(node.style?.color||node.getAttribute('color'));
+   const background=safeRichColor(node.style?.backgroundColor);
+   const weight=String(node.style?.fontWeight||'').toLowerCase();
+   const fontStyle=String(node.style?.fontStyle||'').toLowerCase();
+   const decoration=String(node.style?.textDecorationLine||node.style?.textDecoration||'').toLowerCase().split(/\s+/).filter(x=>['underline','line-through','overline'].includes(x));
+   if(color)element.style.color=color;
+   if(background)element.style.backgroundColor=background;
+   if(['normal','bold','bolder','lighter','100','200','300','400','500','600','700','800','900'].includes(weight))element.style.fontWeight=weight;
+   if(['normal','italic','oblique'].includes(fontStyle))element.style.fontStyle=fontStyle;
+   if(decoration.length)element.style.textDecoration=decoration.join(' ');
+  }
+  [...node.childNodes].forEach(child=>element.append(clean(child)));
+  return element;
+ }
+ const output=document.createElement('div');
+ [...template.content.childNodes].forEach(child=>output.append(clean(child)));
+ return output.innerHTML;
+}
+function richValueToHtml(value){
+ const text=String(value??'');
+ if(/<\s*(?:b|strong|i|em|u|s|del|br|p|div|ul|ol|li|span|mark|sub|sup|font)\b/i.test(text))return sanitizeRichHtml(text);
+ return esc(text).replace(/\r\n?/g,'\n').replace(/\n/g,'<br>');
+}
+function renderRichText(value){return '<div class="rich-content">'+richValueToHtml(value)+'</div>';}
+window.renderRichText=renderRichText;
+function richTextToPlainText(value){
+ const holder=document.createElement('div');holder.innerHTML=richValueToHtml(value);
+ return String(holder.textContent||'').replace(/\u00a0/g,' ').replace(/[\t\r\n ]+/g,' ').trim();
+}
+function getRichElementValue(field){
+ if(!field)return '';
+ if(field._richEditor)field.value=sanitizeRichHtml(field._richEditor.innerHTML);
+ return String(field.value||'');
+}
+function getRichFieldValue(id){return getRichElementValue(document.getElementById(id));}
+function setRichFieldValue(id,value){
+ const field=document.getElementById(id);if(!field)return;
+ field.value=String(value??'');
+ if(field._richEditor)field._richEditor.innerHTML=richValueToHtml(field.value);
+}
+function enhanceRichTextEditors(root=document){
+ const fields=[...(root.querySelectorAll?.('textarea[data-rich-text="true"]')||[])];
+ fields.forEach(field=>{
+  if(field._richEditor)return;
+  const shell=document.createElement('div');shell.className='rich-editor-shell';
+  const toolbar=document.createElement('div');toolbar.className='rich-editor-toolbar';toolbar.setAttribute('role','toolbar');toolbar.setAttribute('aria-label','Text formatting');
+  const area=document.createElement('div');area.className='rich-editor';area.contentEditable='true';area.setAttribute('role','textbox');area.setAttribute('aria-multiline','true');area.setAttribute('aria-label',field.closest('label')?.childNodes?.[0]?.textContent?.trim()||field.id||'Formatted text');area.spellcheck=true;area.dataset.placeholder=field.getAttribute('placeholder')||'Write here…';
+  let savedRange=null;
+  const rememberSelection=()=>{const selection=window.getSelection();if(selection&&selection.rangeCount&&area.contains(selection.anchorNode)&&area.contains(selection.focusNode))savedRange=selection.getRangeAt(0).cloneRange();};
+  const restoreSelection=()=>{area.focus();const selection=window.getSelection();if(savedRange&&selection){selection.removeAllRanges();selection.addRange(savedRange);}};
+  const sync=()=>{field.value=sanitizeRichHtml(area.innerHTML);};
+  const button=(label,title,command)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=label;b.title=title;b.setAttribute('aria-label',title);
+   b.addEventListener('mousedown',event=>{rememberSelection();event.preventDefault();});
+   b.addEventListener('click',()=>{restoreSelection();try{document.execCommand('styleWithCSS',false,true);document.execCommand(command,false,null);}catch(error){console.warn('Text formatting command unavailable:',command,error);}sync();rememberSelection();});
+   toolbar.append(b);
+  };
+  button('B','Bold','bold');button('I','Italic','italic');button('U','Underline','underline');
+  const separator=()=>{const node=document.createElement('span');node.className='rich-tool-separator';node.setAttribute('aria-hidden','true');toolbar.append(node);};separator();
+  const colorControl=(caption,command,initial)=>{
+   const label=document.createElement('label');label.textContent=caption;
+   const input=document.createElement('input');input.type='color';input.value=initial;input.title=caption;input.setAttribute('aria-label',caption);
+   input.addEventListener('pointerdown',rememberSelection);
+   input.addEventListener('change',()=>{restoreSelection();try{document.execCommand('styleWithCSS',false,true);let result=document.execCommand(command,false,input.value);if(!result&&command==='hiliteColor')document.execCommand('backColor',false,input.value);}catch(error){console.warn('Color formatting unavailable:',error);}sync();rememberSelection();});
+   label.append(input);toolbar.append(label);
+  };
+  colorControl('Text color','foreColor','#1d4ed8');colorControl('Highlight','hiliteColor','#fff59d');separator();
+  button('• List','Bulleted list','insertUnorderedList');button('1. List','Numbered list','insertOrderedList');button('Tx','Clear formatting','removeFormat');
+  area.innerHTML=richValueToHtml(field.value);
+  area.addEventListener('input',()=>{sync();rememberSelection();});
+  area.addEventListener('keyup',rememberSelection);area.addEventListener('mouseup',rememberSelection);area.addEventListener('focus',rememberSelection);
+  area.addEventListener('paste',event=>{
+   event.preventDefault();const text=(event.clipboardData||window.clipboardData)?.getData('text/plain')||'';
+   restoreSelection();try{document.execCommand('insertText',false,text);}catch(_){const selection=window.getSelection();if(selection?.rangeCount){const range=selection.getRangeAt(0);range.deleteContents();range.insertNode(document.createTextNode(text));range.collapse(false);}}
+   sync();rememberSelection();
+  });
+  area.addEventListener('drop',event=>{event.preventDefault();const text=event.dataTransfer?.getData('text/plain')||'';if(!text)return;let range=null;if(document.caretRangeFromPoint)range=document.caretRangeFromPoint(event.clientX,event.clientY);else if(document.caretPositionFromPoint){const point=document.caretPositionFromPoint(event.clientX,event.clientY);if(point){range=document.createRange();range.setStart(point.offsetNode,point.offset);range.collapse(true);}}const selection=window.getSelection();if(range&&area.contains(range.startContainer)&&selection){selection.removeAllRanges();selection.addRange(range);}else restoreSelection();try{document.execCommand('insertText',false,text);}catch(_){const current=window.getSelection();if(current?.rangeCount){const activeRange=current.getRangeAt(0);activeRange.deleteContents();activeRange.insertNode(document.createTextNode(text));activeRange.collapse(false);}}sync();rememberSelection();});
+  field.required=false;field.removeAttribute('required');field.style.display='none';field.setAttribute('aria-hidden','true');
+  shell.append(toolbar,area);field.parentNode.insertBefore(shell,field);field._richEditor=area;field._richEditorShell=shell;
+  const labelCandidates=[...(root.querySelectorAll?.('label[for]')||[])];
+  const fieldLabel=labelCandidates.find(label=>label.htmlFor===field.id);
+  if(fieldLabel){fieldLabel.removeAttribute('for');fieldLabel.style.cursor='text';fieldLabel.addEventListener('click',()=>area.focus());}
+  const form=field.closest('form');if(form&&!form.dataset.richResetBound){form.dataset.richResetBound='true';form.addEventListener('reset',()=>setTimeout(()=>form.querySelectorAll('textarea[data-rich-text="true"]').forEach(item=>{if(item._richEditor)item._richEditor.innerHTML=richValueToHtml(item.value);}),0));}
+  sync();
+ });
+}
+function explanationDetailsFromForm(){return {concept:getRichFieldValue('qConcept').trim(),steps:getRichFieldValue('qSteps').trim(),otherChoices:getRichFieldValue('qOther').trim(),examinerTrick:getRichFieldValue('qTrick').trim(),takeaway:getRichFieldValue('qTakeaway').trim()}}
+function renderExplanation(q){let d=q.explanationDetails||{};let parts=[['Main concept',d.concept],['Step-by-step explanation',d.steps],['Why other choices are wrong',d.otherChoices], ["Examiner's trick",d.examinerTrick],['Important lesson',d.takeaway]].filter(x=>richTextToPlainText(x[1]));if(!parts.length&&q.explanation)parts=[['Explanation',q.explanation]];if(!parts.length)return '';return '<div class="explanation-block">'+parts.map(x=>'<section class="explanation-section"><h4>'+esc(x[0])+'</h4>'+renderRichText(x[1])+'</section>').join('')+'</div>'}
 function normalizeAnswer(a,count=4){if(a===null||a===undefined||a==='')return -1;if(typeof a==='number')return Number.isInteger(a)&&a>=0&&a<count?a:-1;let s=String(a).trim().toUpperCase();if(/^[A-Z]$/.test(s)){let n=s.charCodeAt(0)-65;return n<count?n:-1}let n=Number(s);return Number.isInteger(n)&&n>=0&&n<count?n:-1}
 function optionInputs(containerId,values=['','']){let el=document.getElementById(containerId);el.innerHTML=values.map((v,i)=>'<div class="grid" style="grid-template-columns:42px 1fr;align-items:center;margin-top:7px"><strong>'+String.fromCharCode(65+i)+'.</strong><input class="choice-input" data-index="'+i+'" value="'+esc(v)+'" placeholder="Option '+String.fromCharCode(65+i)+'" required></div>').join('');}
 function getOptions(containerId){return [...document.querySelectorAll('#'+containerId+' .choice-input')].map(x=>x.value.trim())}
@@ -434,8 +568,8 @@ function switchTab(id){if(sessionMode==='timed'&&session.length&&document.getEle
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
 document.getElementById('questionForm').addEventListener('submit',e=>{
  e.preventDefault();let existing=editingId?questions.find(x=>x.id===editingId):null,opts=getOptions('officialOptions'),ans=val('qAnswer');
- let details=explanationDetailsFromForm();let q={id:existing?existing.id:uid(),part:val('qPart'),topic:val('qTopic').trim(),year:val('qYear').trim(),difficulty:val('qDifficulty'),question:val('qText').trim(),options:opts,answer:ans===''?-1:Number(ans),explanationDetails:details,explanation:[details.concept,details.steps,details.otherChoices,details.examinerTrick,details.takeaway].filter(Boolean).join('\n\n'),saved:existing?existing.saved:false,status:'Verified'};
- if(!q.topic||!q.year||!q.question||q.options.length<2||q.options.some(x=>!x)){alert('Please complete the topic, year, question and at least two answer choices.');return}
+ let details=explanationDetailsFromForm();let q={id:existing?existing.id:uid(),part:val('qPart'),topic:val('qTopic').trim(),year:val('qYear').trim(),difficulty:val('qDifficulty'),question:getRichFieldValue('qText').trim(),options:opts,answer:ans===''?-1:Number(ans),explanationDetails:details,explanation:[details.concept,details.steps,details.otherChoices,details.examinerTrick,details.takeaway].filter(Boolean).join('\n\n'),saved:existing?existing.saved:false,status:'Verified'};
+ if(!q.topic||!q.year||!richTextToPlainText(q.question)||q.options.length<2||q.options.some(x=>!x)){alert('Please complete the topic, year, question and at least two answer choices.');return}
  if(val('qDestination')==='collection'){
   if(existing){alert('Edit an official question from the Question Bank, or add a new private collection question.');return;}
   if(!satCan('add_questions')){alert('You do not have permission to add questions to annual collections.');return;}
@@ -449,10 +583,12 @@ document.getElementById('questionForm').addEventListener('submit',e=>{
 document.getElementById('questionForm').addEventListener('reset',()=>{setTimeout(()=>{if(!editingId)resetEditForm()},0)});
 
 function initEntryForms(){optionInputs('officialOptions',['','','','']);updateAnswerSelect('qAnswer',getOptions('officialOptions'));optionInputs('submissionOptions',['','','','']);updateAnswerSelect('sAnswer',getOptions('submissionOptions'));}
+enhanceRichTextEditors(document);
 document.getElementById('submissionForm').addEventListener('submit',async e=>{
  e.preventDefault();let opts=getOptions('submissionOptions'),ans=val('sAnswer');
  if(opts.length<2||opts.some(x=>!x)){alert('Please provide at least two complete answer choices.');return}
- let questionData={part:val('sPart'),topic:val('sTopic').trim(),year:val('sYear').trim(),question:val('sText').trim(),options:opts,answer:ans===''?-1:Number(ans),explanation:val('sExplanation').trim(),explanationDetails:{}};
+ if(!richTextToPlainText(getRichFieldValue('sText'))){alert('Please enter the complete question before submitting.');return}
+ let questionData={part:val('sPart'),topic:val('sTopic').trim(),year:val('sYear').trim(),question:getRichFieldValue('sText').trim(),options:opts,answer:ans===''?-1:Number(ans),explanation:getRichFieldValue('sExplanation').trim(),explanationDetails:{}};
  if(resubmittingSubmissionId&&window.resubmitSubmissionShared){const ok=await resubmitSubmissionShared(resubmittingSubmissionId,questionData);if(ok){resubmittingSubmissionId=null;e.target.reset();optionInputs('submissionOptions',['','','','']);updateAnswerSelect('sAnswer',getOptions('submissionOptions'));alert('Your corrected question was resubmitted for review.');}return;}
  let item={submissionId:window.makeSubmissionUuid?makeSubmissionUuid():'S'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),submittedBy:val('sBy').trim()||satCurrentProfile?.Username||'Student',submittedAt:new Date().toISOString(),reviewStatus:'Pending',reviewNote:'',questionData:{...questionData,id:uid(),saved:false,status:'Pending'}};
  submissions.unshift(item);saveSubmissions();if(window.queueSubmissionSync)queueSubmissionSync(item);e.target.reset();optionInputs('submissionOptions',['','','','']);updateAnswerSelect('sAnswer',getOptions('submissionOptions'));alert('Your question was saved and queued for administrator review.');
@@ -462,7 +598,7 @@ function renderSubmissions(){
  let el=document.getElementById('submissionList');if(!el)return;
  let visibleSubmissions=submissions.filter(x=>x.reviewStatus!=='Approved');
  if(!visibleSubmissions.length){el.innerHTML='<p class="muted">No pending or rejected submissions. Approved questions have been moved to the official Question Bank.</p>';return}
- el.innerHTML=visibleSubmissions.map(x=>{let q=x.questionData||{};let opts=(q.options||[]).map((o,j)=>`<div class="muted">${String.fromCharCode(65+j)}. ${esc(o)}</div>`).join('');let actions=satCan('review_submissions')&&x.reviewStatus==='Pending'&&x.dbSynced?`<div class="actions"><button class="primary" data-review="review" data-id="${esc(x.submissionId)}">Review and approve</button><button class="danger" data-review="reject" data-id="${esc(x.submissionId)}">Reject with reason</button></div>`:satCan('review_submissions')&&x.reviewStatus==='Pending'?'<p class="muted">Waiting for shared synchronisation before review.</p>':satCurrentProfile?.role==='student'&&x.reviewStatus==='Rejected'&&x.dbSynced?`<div class="actions"><button class="secondary" data-review="resubmit" data-id="${esc(x.submissionId)}">Edit and resubmit</button></div>`:'';return `<article class="question"><div class="qmeta">${esc(x.submissionId)} • ${esc(x.submittedBy)} • ${esc(new Date(x.submittedAt).toLocaleString())}</div><div class="actions"><strong>${esc(x.reviewStatus)}</strong></div><p><strong>${esc(q.question||'')}</strong></p><p class="muted">${esc(q.topic||'')} • ${esc(q.year||'')}</p>${opts}<p class="muted">Proposed answer: ${q.answer>=0?String.fromCharCode(65+q.answer):'Not provided'}</p>${q.explanation?`<p>${esc(q.explanation)}</p>`:''}${x.reviewNote?`<div class="notice">Administrator note: ${esc(x.reviewNote)}</div>`:''}${actions}</article>`}).join('');
+ el.innerHTML=visibleSubmissions.map(x=>{let q=x.questionData||{};let opts=(q.options||[]).map((o,j)=>`<div class="muted">${String.fromCharCode(65+j)}. ${esc(o)}</div>`).join('');let actions=satCan('review_submissions')&&x.reviewStatus==='Pending'&&x.dbSynced?`<div class="actions"><button class="primary" data-review="review" data-id="${esc(x.submissionId)}">Review and approve</button><button class="danger" data-review="reject" data-id="${esc(x.submissionId)}">Reject with reason</button></div>`:satCan('review_submissions')&&x.reviewStatus==='Pending'?'<p class="muted">Waiting for shared synchronisation before review.</p>':satCurrentProfile?.role==='student'&&x.reviewStatus==='Rejected'&&x.dbSynced?`<div class="actions"><button class="secondary" data-review="resubmit" data-id="${esc(x.submissionId)}">Edit and resubmit</button></div>`:'';return `<article class="question"><div class="qmeta">${esc(x.submissionId)} • ${esc(x.submittedBy)} • ${esc(new Date(x.submittedAt).toLocaleString())}</div><div class="actions"><strong>${esc(x.reviewStatus)}</strong></div><div>${renderRichText(q.question||'')}</div><p class="muted">${esc(q.topic||'')} • ${esc(q.year||'')}</p>${opts}<p class="muted">Proposed answer: ${q.answer>=0?String.fromCharCode(65+q.answer):'Not provided'}</p>${q.explanation?renderRichText(q.explanation):''}${x.reviewNote?`<div class="notice">Administrator note: ${esc(x.reviewNote)}</div>`:''}${actions}</article>`}).join('');
  el.querySelectorAll('[data-review]').forEach(btn=>btn.addEventListener('click',()=>{let id=btn.dataset.id; if(btn.dataset.review==='review')openReviewEditor(id);if(btn.dataset.review==='reject')rejectSubmission(id);if(btn.dataset.review==='resubmit')resubmitSubmission(id)}));
 }
 function openReviewEditor(id){
@@ -473,15 +609,16 @@ function openReviewEditor(id){
  <form id="reviewForm"><label for="rPart">Part *</label><select id="rPart" required><option value="">Choose part</option><option>English</option><option>Maths</option></select>
  <label for="rTopic">Topic *</label><input id="rTopic" required value="${esc(q.topic||'')}">
  <div class="grid"><div><label for="rYear">Examination year *</label><input id="rYear" required value="${esc(q.year||'')}"></div><div><label for="rDifficulty">Difficulty level</label><select id="rDifficulty"><option value="">Not classified</option><option value="Easy" ${q.difficulty==='Easy'?'selected':''}>Easy</option><option value="Medium" ${q.difficulty==='Medium'?'selected':''}>Medium</option><option value="Hard" ${q.difficulty==='Hard'?'selected':''}>Hard</option><option value="Very hard" ${q.difficulty==='Very hard'?'selected':''}>Very hard</option></select></div></div>
- <label for="rQuestion">Question text *</label><textarea id="rQuestion" required>${esc(q.question||'')}</textarea>
+ <label for="rQuestion">Question text *</label><textarea id="rQuestion" data-rich-text="true" required>${esc(q.question||'')}</textarea>
  <label>Answer choices * (2–26)</label><div id="reviewOptions"></div><div class="actions"><button type="button" class="secondary" id="rAddOption">+ Add option</button><button type="button" class="secondary" id="rRemoveOption">− Remove last option</button></div>
  <label for="rAnswer">Verified correct answer *</label><select id="rAnswer" required></select>
- <hr><h3>Required explanation</h3><label for="rConcept">Main concept *</label><textarea id="rConcept" required placeholder="What concept or principle does this question test?">${esc((q.explanationDetails||{}).concept||'')}</textarea>
- <label for="rSteps">Step-by-step explanation *</label><textarea id="rSteps" required placeholder="Explain how to reach the correct answer.">${esc((q.explanationDetails||{}).steps||q.explanation||'')}</textarea>
- <h3>Additional explanation (optional)</h3><label for="rOther">Why are the other choices wrong?</label><textarea id="rOther">${esc((q.explanationDetails||{}).otherChoices||'')}</textarea>
- <label for="rTrick">Examiner's trick</label><textarea id="rTrick">${esc((q.explanationDetails||{}).examinerTrick||'')}</textarea>
- <label for="rTakeaway">Important lesson</label><textarea id="rTakeaway">${esc((q.explanationDetails||{}).takeaway||'')}</textarea>
+ <hr><h3>Required explanation</h3><label for="rConcept">Main concept *</label><textarea id="rConcept" data-rich-text="true" required placeholder="What concept or principle does this question test?">${esc((q.explanationDetails||{}).concept||'')}</textarea>
+ <label for="rSteps">Step-by-step explanation *</label><textarea id="rSteps" data-rich-text="true" required placeholder="Explain how to reach the correct answer.">${esc((q.explanationDetails||{}).steps||q.explanation||'')}</textarea>
+ <h3>Additional explanation (optional)</h3><label for="rOther">Why are the other choices wrong?</label><textarea id="rOther" data-rich-text="true">${esc((q.explanationDetails||{}).otherChoices||'')}</textarea>
+ <label for="rTrick">Examiner's trick</label><textarea id="rTrick" data-rich-text="true">${esc((q.explanationDetails||{}).examinerTrick||'')}</textarea>
+ <label for="rTakeaway">Important lesson</label><textarea id="rTakeaway" data-rich-text="true">${esc((q.explanationDetails||{}).takeaway||'')}</textarea>
  <div class="actions"><button class="primary" type="submit">Save edits and approve</button><button class="secondary" type="button" id="rCancel">Cancel</button></div></form>`;
+ enhanceRichTextEditors(box);
  document.getElementById('rPart').value=q.part||'';
  let opts=[...(q.options||['',''])];if(opts.length<2)opts=['',''];
  function draw(){optionInputs('reviewOptions',opts);updateAnswerSelect('rAnswer',opts,q.answer>=0?String(q.answer):'')}
@@ -493,12 +630,12 @@ function openReviewEditor(id){
   e.preventDefault();let choices=getOptions('reviewOptions'),answer=val('rAnswer');
   if(choices.length<2||choices.length>26||choices.some(v=>!v)){alert('Complete every answer choice.');return}
   if(answer===''){alert('Select the verified correct answer.');return}
-  let concept=val('rConcept').trim(),steps=val('rSteps').trim();if(!concept||!steps){alert('Main concept and step-by-step explanation are required before approval.');return}
+  let concept=getRichFieldValue('rConcept').trim(),steps=getRichFieldValue('rSteps').trim();if(!richTextToPlainText(concept)||!richTextToPlainText(steps)){alert('Main concept and step-by-step explanation are required before approval.');return}
   if(!x.originalQuestionData)x.originalQuestionData=JSON.parse(JSON.stringify(x.questionData||{}));
-  let details={concept,steps,otherChoices:val('rOther').trim(),examinerTrick:val('rTrick').trim(),takeaway:val('rTakeaway').trim()};
+  let details={concept,steps,otherChoices:getRichFieldValue('rOther').trim(),examinerTrick:getRichFieldValue('rTrick').trim(),takeaway:getRichFieldValue('rTakeaway').trim()};
   let explanation='Main concept: '+concept+'\n\nStep-by-step explanation: '+steps+(details.otherChoices?'\n\nWhy other choices are wrong: '+details.otherChoices:'')+(details.examinerTrick?'\n\nExaminer\'s trick: '+details.examinerTrick:'')+(details.takeaway?'\n\nImportant lesson: '+details.takeaway:'');
-  let reviewed={...x.questionData,part:val('rPart'),topic:val('rTopic').trim(),year:val('rYear').trim(),difficulty:val('rDifficulty'),question:val('rQuestion').trim(),options:choices,answer:Number(answer),explanation,explanationDetails:details,status:'Verified',saved:false};
-  if(!reviewed.part||!reviewed.topic||!reviewed.year||!reviewed.question){alert('Complete topic, year and question text.');return}
+  let reviewed={...x.questionData,part:val('rPart'),topic:val('rTopic').trim(),year:val('rYear').trim(),difficulty:val('rDifficulty'),question:getRichFieldValue('rQuestion').trim(),options:choices,answer:Number(answer),explanation,explanationDetails:details,status:'Verified',saved:false};
+  if(!reviewed.part||!reviewed.topic||!reviewed.year||!richTextToPlainText(reviewed.question)){alert('Complete topic, year and question text.');return}
   if(!satSupabase||!satCurrentUser||!navigator.onLine){alert('Approval requires an internet connection so the official bank and submission status update together.');return;}
   try{
    const {error}=await satSupabase.rpc('approve_submission_and_publish',{target_submission_id:id,reviewed_question:{part:reviewed.part,topic:reviewed.topic,year:reviewed.year,difficulty:reviewed.difficulty,question:reviewed.question,options:reviewed.options,answer:reviewed.answer,explanation:reviewed.explanation,explanationDetails:reviewed.explanationDetails}});
@@ -510,7 +647,7 @@ function openReviewEditor(id){
 }
 
 function rejectSubmission(id){if(window.rejectSubmissionShared)return rejectSubmissionShared(id);let x=submissions.find(z=>z.submissionId===id);if(!x)return;let reason=prompt('Enter a clear reason so the student can correct the submission:');if(reason===null)return;if(!reason.trim()){alert('A rejection reason is required.');return}x.reviewStatus='Rejected';x.reviewNote=reason.trim();saveSubmissions()}
-function resubmitSubmission(id){let x=submissions.find(z=>String(z.submissionId)===String(id));if(!x)return;resubmittingSubmissionId=id;let q=x.questionData||{};document.getElementById('sBy').value=x.submittedBy==='Anonymous'?'':x.submittedBy;document.getElementById('sPart').value=q.part||'';document.getElementById('sTopic').value=q.topic||'';document.getElementById('sYear').value=q.year||'';document.getElementById('sText').value=q.question||'';optionInputs('submissionOptions',q.options||['','']);updateAnswerSelect('sAnswer',getOptions('submissionOptions'),q.answer>=0?String(q.answer):'');document.getElementById('sExplanation').value=q.explanation||'';saveSubmissions();switchTab('submissions');window.scrollTo(0,0)}
+function resubmitSubmission(id){let x=submissions.find(z=>String(z.submissionId)===String(id));if(!x)return;resubmittingSubmissionId=id;let q=x.questionData||{};document.getElementById('sBy').value=x.submittedBy==='Anonymous'?'':x.submittedBy;document.getElementById('sPart').value=q.part||'';document.getElementById('sTopic').value=q.topic||'';document.getElementById('sYear').value=q.year||'';setRichFieldValue('sText',q.question||'');optionInputs('submissionOptions',q.options||['','']);updateAnswerSelect('sAnswer',getOptions('submissionOptions'),q.answer>=0?String(q.answer):'');setRichFieldValue('sExplanation',q.explanation||'');saveSubmissions();switchTab('submissions');window.scrollTo(0,0)}
 
 function val(id){return document.getElementById(id).value}
 function refreshFilterLabels(){
@@ -534,7 +671,7 @@ function renderAll(){
  renderLibrary();renderSaved();renderMistakes();renderBookmarks();renderScoreboard();refreshFilterLabels();
 }
 function compareExamYearsNewest(a,b){return String(b).localeCompare(String(a),undefined,{numeric:true,sensitivity:'base'});}
-function questionMatchesSearch(q,search){return !search||[q.question,q.part,q.topic,q.year,q.difficulty,...(q.options||[]),q.explanation].join(' ').toLowerCase().includes(search);}
+function questionMatchesSearch(q,search){return !search||[richTextToPlainText(q.question),q.part,q.topic,q.year,q.difficulty,...(q.options||[]),richTextToPlainText(q.explanation)].join(' ').toLowerCase().includes(search);}
 function selectLibraryYear(year){selectedLibraryYear=year;renderLibrary();}
 function selectLibraryYearFromButton(button){selectLibraryYear(button.dataset.year);}
 function showLibraryYears(){selectedLibraryYear=null;renderLibrary();}
@@ -559,7 +696,7 @@ let html=`<div class="card"><button type="button" class="secondary" onclick="sho
  list.innerHTML=arr.length?html:html+'<div class="card empty">No matching questions in this year.</div>';
 }
 function questionCard(q,showEdit,showDelete,number){
- return '<article class="question"><div class="qhead">'+(number?'<span class="qnumber">'+number+'</span>':'')+'<div class="qbody"><div class="qmeta">'+(q.part?esc(q.part)+' • ':'')+esc(q.topic)+' • '+esc(q.year)+(q.difficulty?' • '+esc(q.difficulty):'')+'</div><strong>'+esc(q.question)+'</strong></div></div><div style="margin-top:9px">'+q.options.map((o,i)=>'<div class="muted">'+String.fromCharCode(65+i)+'. '+esc(o)+'</div>').join('')+'</div><div class="actions"><button class="bookmark-btn '+(bookmarkIds.includes(q.id)?'on':'')+'" onclick="toggleBookmark(\''+q.id+'\')">'+(bookmarkIds.includes(q.id)?'★ Bookmarked':'☆ Bookmark')+'</button><button class="smallbtn" onclick="toggleSaved(\''+q.id+'\')">'+(q.saved?'★ Saved':'☆ Mark difficult')+'</button>'+(showEdit?'<button class="smallbtn" onclick="editQuestion(\''+q.id+'\')">Edit</button>':'')+(showDelete?'<button class="danger" onclick="deleteQuestion(\''+q.id+'\')">Delete</button>':'')+'</div>'+(renderExplanation(q)?'<details style="margin-top:9px"><summary>Explanation</summary>'+renderExplanation(q)+'</details>':'')+'</article>';
+ return '<article class="question"><div class="qhead">'+(number?'<span class="qnumber">'+number+'</span>':'')+'<div class="qbody"><div class="qmeta">'+(q.part?esc(q.part)+' • ':'')+esc(q.topic)+' • '+esc(q.year)+(q.difficulty?' • '+esc(q.difficulty):'')+'</div>'+renderRichText(q.question)+'</div></div><div style="margin-top:9px">'+q.options.map((o,i)=>'<div class="muted">'+String.fromCharCode(65+i)+'. '+esc(o)+'</div>').join('')+'</div><div class="actions"><button class="bookmark-btn '+(bookmarkIds.includes(q.id)?'on':'')+'" onclick="toggleBookmark(\''+q.id+'\')">'+(bookmarkIds.includes(q.id)?'★ Bookmarked':'☆ Bookmark')+'</button><button class="smallbtn" onclick="toggleSaved(\''+q.id+'\')">'+(q.saved?'★ Saved':'☆ Mark difficult')+'</button>'+(showEdit?'<button class="smallbtn" onclick="editQuestion(\''+q.id+'\')">Edit</button>':'')+(showDelete?'<button class="danger" onclick="deleteQuestion(\''+q.id+'\')">Delete</button>':'')+'</div>'+(renderExplanation(q)?'<details style="margin-top:9px"><summary>Explanation</summary>'+renderExplanation(q)+'</details>':'')+'</article>';
 }
 
 function editQuestion(id){
@@ -570,9 +707,9 @@ function editQuestion(id){
  document.getElementById('qYear').value=q.year||'';
  document.getElementById('qDifficulty').value=q.difficulty||'';
  
- document.getElementById('qText').value=q.question||'';
+ setRichFieldValue('qText',q.question||'');
  optionInputs('officialOptions',q.options||['','']);updateAnswerSelect('qAnswer',getOptions('officialOptions'),q.answer>=0?String(q.answer):'');
- let d=q.explanationDetails||{};document.getElementById('qConcept').value=d.concept||'';document.getElementById('qSteps').value=d.steps||(!d.concept?q.explanation||'':'');document.getElementById('qOther').value=d.otherChoices||'';document.getElementById('qTrick').value=d.examinerTrick||'';document.getElementById('qTakeaway').value=d.takeaway||'';
+ let d=q.explanationDetails||{};setRichFieldValue('qConcept',d.concept||'');setRichFieldValue('qSteps',d.steps||(!d.concept?q.explanation||'':''));setRichFieldValue('qOther',d.otherChoices||'');setRichFieldValue('qTrick',d.examinerTrick||'');setRichFieldValue('qTakeaway',d.takeaway||'');
  document.getElementById('addFormTitle').textContent='Edit question';
  document.getElementById('saveQuestionBtn').textContent='Update question';
  document.getElementById('cancelEditBtn').style.display='inline-block';
@@ -592,7 +729,7 @@ function duplicateNormalize(value){
 }
 function duplicateFingerprint(q,yearFallback){
  if(!q)return '';
- const question=duplicateNormalize(q.question||q.text||'');
+ const question=duplicateNormalize(richTextToPlainText(q.question||q.text||''));
  const options=Array.isArray(q.options)?q.options.map(duplicateNormalize):[];
  if(!question||options.length<2||options.some(x=>!x))return '';
  const year=duplicateNormalize(q.year||yearFallback||'Not specified');
@@ -621,7 +758,7 @@ function renderDuplicateManager(){
   const records=group.items.map((item,ri)=>{
    const q=item.q;
    const meta=[q.part,q.topic,q.year].filter(Boolean).map(esc).join(' • ');
-   return '<div class="question"><div class="qmeta">Copy '+(ri+1)+(meta?' • '+meta:'')+'</div><strong>'+esc(q.question||'(Question text missing)')+'</strong><div style="margin-top:7px">'+(q.options||[]).map((o,i)=>'<div class="muted">'+String.fromCharCode(65+i)+'. '+esc(o)+'</div>').join('')+'</div><p class="muted">Correct answer: '+(Number.isInteger(Number(q.answer))&&Number(q.answer)>=0?String.fromCharCode(65+Number(q.answer)):'Not set')+'</p><button class="secondary" onclick="keepDuplicateCopy('+gi+','+ri+')">Keep this copy and remove the others</button></div>';
+   return '<div class="question"><div class="qmeta">Copy '+(ri+1)+(meta?' • '+meta:'')+'</div>'+renderRichText(q.question||'(Question text missing)')+'<div style="margin-top:7px">'+(q.options||[]).map((o,i)=>'<div class="muted">'+String.fromCharCode(65+i)+'. '+esc(o)+'</div>').join('')+'</div><p class="muted">Correct answer: '+(Number.isInteger(Number(q.answer))&&Number(q.answer)>=0?String.fromCharCode(65+Number(q.answer)):'Not set')+'</p><button class="secondary" onclick="keepDuplicateCopy('+gi+','+ri+')">Keep this copy and remove the others</button></div>';
   }).join('');
   return '<div class="card"><h3>Duplicate group '+(gi+1)+' — '+group.items.length+' copies</h3><p class="muted">'+esc(first.year||'Not specified')+' • '+esc(first.part||'Part not specified')+'</p>'+records+'</div>';
  }).join('');
@@ -667,7 +804,7 @@ function removeAllDuplicateGroups(){
  save();saveMistakes();saveMistakeStats();saveBookmarks();renderDuplicateManager();
 }
 function renderSaved(){let arr=questions.filter(q=>q.saved);document.getElementById('savedList').innerHTML=arr.length?arr.map((q,i)=>questionCard(q,false,false,i+1)).join(''):'<div class="card empty">No difficult questions saved yet.</div>'}
-function renderBookmarks(){let arr=bookmarkIds.map(id=>questions.find(q=>q.id===id)).filter(Boolean);let count=document.getElementById('bookmarkCount'),list=document.getElementById('bookmarkList');if(count)count.textContent=arr.length+' bookmarked question(s)';if(!list)return;list.innerHTML=arr.length?arr.map((q,i)=>'<article class="question"><div class="qmeta">'+(q.part?esc(q.part)+' • ':'')+esc(q.topic)+' • '+esc(q.year)+'</div><strong>'+esc(q.question)+'</strong><div class="actions"><button class="danger" onclick="removeBookmark(\''+q.id+'\')">Remove bookmark</button></div>'+(renderExplanation(q)||'')+'</article>').join(''):'<div class="card empty">No bookmarked questions yet. Tap the ☆ Bookmark button on any question to save it here.</div>'}
+function renderBookmarks(){let arr=bookmarkIds.map(id=>questions.find(q=>q.id===id)).filter(Boolean);let count=document.getElementById('bookmarkCount'),list=document.getElementById('bookmarkList');if(count)count.textContent=arr.length+' bookmarked question(s)';if(!list)return;list.innerHTML=arr.length?arr.map((q,i)=>'<article class="question"><div class="qmeta">'+(q.part?esc(q.part)+' • ':'')+esc(q.topic)+' • '+esc(q.year)+'</div>'+renderRichText(q.question)+'<div class="actions"><button class="danger" onclick="removeBookmark(\''+q.id+'\')">Remove bookmark</button></div>'+(renderExplanation(q)||'')+'</article>').join(''):'<div class="card empty">No bookmarked questions yet. Tap the ☆ Bookmark button on any question to save it here.</div>'}
 function mistakePriority(count){return count>=3?'High':count===2?'Medium':'Normal'}
 function selectMistakeYear(year){selectedMistakeYear=year;selectedMistakePriority=null;renderMistakes()}
 function selectMistakeYearFromButton(button){selectMistakeYear(button.dataset.year)}
@@ -691,7 +828,7 @@ function renderMistakes(){
  }
  const priorityItems=yearItems.filter(q=>mistakePriority(Number(mistakeStats[q.id]?.count)||1)===selectedMistakePriority).sort((a,b)=>(Number(mistakeStats[b.id]?.count)||1)-(Number(mistakeStats[a.id]?.count)||1));
  let html=`<div class="card"><button type="button" class="secondary" onclick="showMistakeYears()">← All years</button> <button type="button" class="secondary" onclick="showMistakePriorities()">← Priorities</button><h3 style="margin-top:12px">${esc(selectedMistakeYear)} — ${selectedMistakePriority} priority</h3><p class="muted">${priorityItems.length} question(s)</p></div>`;
- html+=priorityItems.map((q,i)=>{const st=mistakeStats[q.id]||{count:1,lastMistake:null},n=Number(st.count)||1,d=st.lastMistake?new Date(st.lastMistake).toLocaleString():'Not recorded';return `<article class="question"><div class="qhead"><span class="qnumber">${i+1}</span><div class="qbody"><div class="qmeta">${q.part?esc(q.part)+' • ':''}${esc(q.topic)} • ${esc(q.year)}${q.difficulty?' • '+esc(q.difficulty):''}</div><strong>${esc(q.question)}</strong></div></div><div class="card" style="margin-top:10px;padding:10px"><div><strong>Times missed:</strong> ${n}</div><div><strong>Last mistake:</strong> ${esc(d)}</div><div><strong>Review priority:</strong> ${selectedMistakePriority}</div></div><div style="margin-top:9px">${(q.options||[]).map((o,j)=>`<div class="muted">${String.fromCharCode(65+j)}. ${esc(o)}</div>`).join('')}</div><p><strong>Correct answer: ${q.answer>=0?String.fromCharCode(65+q.answer):'Not set'}</strong></p>${renderExplanation(q)||''}<div class="actions"><button class="danger" onclick="removeMistake('${q.id}')">Remove from Mistake Notebook</button></div></article>`}).join('');
+ html+=priorityItems.map((q,i)=>{const st=mistakeStats[q.id]||{count:1,lastMistake:null},n=Number(st.count)||1,d=st.lastMistake?new Date(st.lastMistake).toLocaleString():'Not recorded';return `<article class="question"><div class="qhead"><span class="qnumber">${i+1}</span><div class="qbody"><div class="qmeta">${q.part?esc(q.part)+' • ':''}${esc(q.topic)} • ${esc(q.year)}${q.difficulty?' • '+esc(q.difficulty):''}</div>${renderRichText(q.question)}</div></div><div class="card" style="margin-top:10px;padding:10px"><div><strong>Times missed:</strong> ${n}</div><div><strong>Last mistake:</strong> ${esc(d)}</div><div><strong>Review priority:</strong> ${selectedMistakePriority}</div></div><div style="margin-top:9px">${(q.options||[]).map((o,j)=>`<div class="muted">${String.fromCharCode(65+j)}. ${esc(o)}</div>`).join('')}</div><p><strong>Correct answer: ${q.answer>=0?String.fromCharCode(65+q.answer):'Not set'}</strong></p>${renderExplanation(q)||''}<div class="actions"><button class="danger" onclick="removeMistake('${q.id}')">Remove from Mistake Notebook</button></div></article>`}).join('');
  list.innerHTML=html+(priorityItems.length?'':'<div class="card empty">No questions in this priority for this year.</div>');
 }
 document.getElementById('searchBox').addEventListener('input',renderLibrary);
@@ -766,7 +903,7 @@ function renderPracticeSession(){
   renderExamScreen();return;
  }
  let intro='<div class="card"><h2>Study Mode</h2><p class="muted">'+session.length+' questions • Choose an option to see the answer and explanation immediately.</p></div>';
- let cards=session.map((q,i)=>'<article class="question" id="practiceQ'+i+'"><div class="qhead"><span class="qnumber">'+(i+1)+'</span><div class="qbody"><div class="qmeta">Question '+(i+1)+' of '+session.length+' • '+(q.part?esc(q.part)+' • ':'')+esc(q.topic)+' • '+esc(q.year)+(q.difficulty?' • '+esc(q.difficulty):'')+'</div><strong>'+esc(q.question)+'</strong></div></div><div style="margin-top:9px">'+q.options.map((o,j)=>'<label class="option"><span class="option-letter">'+String.fromCharCode(65+j)+'.</span><input type="radio" name="practiceAnswer'+i+'" value="'+j+'" onchange="checkImmediate('+i+')"> '+esc(o)+'</label>').join('')+'</div><p class="muted" id="feedback'+i+'"></p></article>').join('');
+ let cards=session.map((q,i)=>'<article class="question" id="practiceQ'+i+'"><div class="qhead"><span class="qnumber">'+(i+1)+'</span><div class="qbody"><div class="qmeta">Question '+(i+1)+' of '+session.length+' • '+(q.part?esc(q.part)+' • ':'')+esc(q.topic)+' • '+esc(q.year)+(q.difficulty?' • '+esc(q.difficulty):'')+'</div>'+renderRichText(q.question)+'</div></div><div style="margin-top:9px">'+q.options.map((o,j)=>'<label class="option"><span class="option-letter">'+String.fromCharCode(65+j)+'.</span><input type="radio" name="practiceAnswer'+i+'" value="'+j+'" onchange="checkImmediate('+i+')"> '+esc(o)+'</label>').join('')+'</div><p class="muted" id="feedback'+i+'"></p></article>').join('');
  area.innerHTML=intro+cards+'<div class="card"><p id="immediateProgress" class="muted">Answered: 0 of '+session.length+'</p><button class="secondary" onclick="finishPractice(false)">Finish practice and see score</button></div>';
 }
 function renderExamScreen(){
@@ -776,7 +913,7 @@ function renderExamScreen(){
  let q=session[examCurrent], chosen=examResponses[examCurrent];
  let nums=session.map((q,i)=>'<button type="button" id="examNav'+i+'" class="'+(examResponses[i]!==undefined?'answered ':'unanswered ')+(examFlags[i]?'flagged':'')+'" onclick="navigatePractice('+i+')">'+(i+1)+'</button>').join('');
  let options=q.options.map((o,j)=>'<label class="option '+(chosen===j?'exam-selected':'')+'"><span class="option-letter">'+String.fromCharCode(65+j)+'.</span><input type="radio" name="examAnswer" value="'+j+'" '+(chosen===j?'checked':'')+' '+(chosen!==undefined?'disabled':'')+' onchange="recordExamAnswer('+j+')"> '+esc(o)+'</label>').join('');
- area.innerHTML='<div class="card exam-timer-sticky"><h2>Exam Mode</h2><p class="muted">Question '+(examCurrent+1)+' of '+session.length+' • Time remaining: <strong id="clock" class="'+(secondsLeft<=60?'timer-danger':secondsLeft<=300?'timer-warning':'')+'">'+(secondsLeft>0?formatTime(secondsLeft):'Untimed')+'</strong><span id="timerAlert" class="timer-alert '+(secondsLeft<=60?'danger':'')+'" style="display:'+(secondsLeft<=300?'inline-flex':'none')+'">'+(secondsLeft<=60?'⚠ Time almost over!':secondsLeft<=300?'⚠ 5 minutes or less remaining':'')+'</span></p></div><div class="card"><h3>Question navigator</h3><div class="exam-nav">'+nums+'</div><div class="exam-nav-legend"><span><i class="legend-dot unanswered"></i> Unanswered</span><span><i class="legend-dot answered"></i> Answered</span><span>🟨 Flagged for review</span></div></div><article class="question"><div class="qmeta">Question '+(examCurrent+1)+' of '+session.length+' • '+(q.part?esc(q.part)+' • ':'')+esc(q.topic)+' • '+esc(q.year)+'</div><h3>'+esc(q.question)+'</h3><div style="margin-top:12px">'+options+'</div><div class="actions"><button type="button" class="secondary" onclick="toggleExamFlag()">'+(examFlags[examCurrent]?'⚑ Unflag question':'⚐ Flag for review')+'</button>'+(chosen!==undefined?'<button type="button" class="secondary" onclick="clearExamChoice()">Clear My Choice</button>':'')+'</div></article><div class="card"><div class="actions"><button type="button" class="secondary" '+(examCurrent===0?'disabled':'')+' onclick="navigatePractice(examCurrent-1)">Previous</button><button type="button" class="secondary" '+(examCurrent===session.length-1?'disabled':'')+' onclick="navigatePractice(examCurrent+1)">Next</button><button type="button" class="primary" onclick="openExamReview()">Submit</button></div></div>';
+ area.innerHTML='<div class="card exam-timer-sticky"><h2>Exam Mode</h2><p class="muted">Question '+(examCurrent+1)+' of '+session.length+' • Time remaining: <strong id="clock" class="'+(secondsLeft<=60?'timer-danger':secondsLeft<=300?'timer-warning':'')+'">'+(secondsLeft>0?formatTime(secondsLeft):'Untimed')+'</strong><span id="timerAlert" class="timer-alert '+(secondsLeft<=60?'danger':'')+'" style="display:'+(secondsLeft<=300?'inline-flex':'none')+'">'+(secondsLeft<=60?'⚠ Time almost over!':secondsLeft<=300?'⚠ 5 minutes or less remaining':'')+'</span></p></div><div class="card"><h3>Question navigator</h3><div class="exam-nav">'+nums+'</div><div class="exam-nav-legend"><span><i class="legend-dot unanswered"></i> Unanswered</span><span><i class="legend-dot answered"></i> Answered</span><span>🟨 Flagged for review</span></div></div><article class="question"><div class="qhead"><span class="qnumber">'+(examCurrent+1)+'</span><div class="qbody"><div class="qmeta">Question '+(examCurrent+1)+' of '+session.length+' • '+(q.part?esc(q.part)+' • ':'')+esc(q.topic)+' • '+esc(q.year)+'</div><div class="rich-content">'+richValueToHtml(q.question)+'</div></div></div><div style="margin-top:12px">'+options+'</div><div class="actions"><button type="button" class="secondary" onclick="toggleExamFlag()">'+(examFlags[examCurrent]?'⚑ Unflag question':'⚐ Flag for review')+'</button>'+(chosen!==undefined?'<button type="button" class="secondary" onclick="clearExamChoice()">Clear My Choice</button>':'')+'</div></article><div class="card"><div class="actions"><button type="button" class="secondary" '+(examCurrent===0?'disabled':'')+' onclick="navigatePractice(examCurrent-1)">Previous</button><button type="button" class="secondary" '+(examCurrent===session.length-1?'disabled':'')+' onclick="navigatePractice(examCurrent+1)">Next</button><button type="button" class="primary" onclick="openExamReview()">Submit</button></div></div>';
  requestAnimationFrame(()=>window.scrollTo(0,savedScrollY));
 }
 function recordExamAnswer(value){if(examResponses[examCurrent]!==undefined)return;examResponses[examCurrent]=Number(value);saveActiveExam();renderExamScreen()}
@@ -787,11 +924,13 @@ function navigatePractice(index){if(sessionMode!=='timed')return;examCurrent=Mat
 function openExamReview(){if(sessionMode!=='timed')return;examReviewOpen=true;saveActiveExam();renderExamReview();}
 function renderExamReview(){
  let area=document.getElementById('practiceArea');if(!area)return;
- let answered=session.filter((q,i)=>examResponses[i]!==undefined).length,unanswered=session.length-answered,flagged=examFlags.filter(Boolean).length;
- let makeList=(kind,indices)=>'<h3>'+kind+' ('+indices.length+')</h3><div class="exam-review-list">'+(indices.length?indices.map(i=>'<button type="button" class="'+(examResponses[i]!==undefined?'answered ':'unanswered ')+(examFlags[i]?'flagged':'')+'" onclick="navigatePractice('+i+')">'+(i+1)+'</button>').join(''):'<span class="muted">None</span>')+'</div>';
- let ans=session.map((q,i)=>i).filter(i=>examResponses[i]!==undefined),unans=session.map((q,i)=>i).filter(i=>examResponses[i]===undefined),flags=session.map((q,i)=>i).filter(i=>examFlags[i]);
- area.innerHTML='<div class="card"><h2>Review before submission</h2><p class="muted">Check your answers and flagged questions. Select any number to return to that question.</p><div class="statgrid"><div class="stat"><strong>'+answered+'</strong><span class="muted">Answered</span></div><div class="stat"><strong>'+unanswered+'</strong><span class="muted">Unanswered</span></div><div class="stat"><strong>'+flagged+'</strong><span class="muted">Flagged</span></div></div></div><div class="card">'+makeList('Answered questions',ans)+makeList('Unanswered questions',unans)+makeList('Flagged questions',flags)+'<div class="actions"><button type="button" class="secondary" onclick="examReviewOpen=false;renderExamScreen()">Return to exam</button><button type="button" class="primary" onclick="finishPractice(false)">Confirm final submission</button></div></div>';
+ let answered=session.filter((q,i)=>examResponses[i]!==undefined).length;
+ let unanswered=session.length-answered;
+ let flagged=examFlags.filter(Boolean).length;
+ const grid=session.map((q,i)=>'<button type="button" class="'+(examResponses[i]!==undefined?'answered ':'unanswered ')+(examFlags[i]?'flagged':'')+'" aria-label="Go to question '+(i+1)+'" onclick="navigatePractice('+i+')">'+(i+1)+'</button>').join('');
+ area.innerHTML='<div class="card"><h2>Review before submission</h2><p class="muted">Every question number is active. Select any number to return directly to that question.</p><div class="statgrid"><div class="stat"><strong>'+answered+'</strong><span class="muted">Answered</span></div><div class="stat"><strong>'+unanswered+'</strong><span class="muted">Unanswered</span></div><div class="stat"><strong>'+flagged+'</strong><span class="muted">Flagged</span></div></div></div><div class="card"><h3>Question navigator</h3><div class="exam-review-list">'+grid+'</div><div class="exam-nav-legend"><span><i class="legend-dot unanswered"></i> Unanswered</span><span><i class="legend-dot answered"></i> Answered</span><span>🟨 Flagged for review</span></div><div class="actions"><button type="button" class="secondary" onclick="examReviewOpen=false;renderExamScreen()">Return to exam</button><button type="button" class="primary" onclick="finishPractice(false)">Confirm final submission</button></div></div>';
 }
+
 function checkImmediate(i){
  if(sessionAnswers.some(a=>a.index===i))return;
  let chosen=document.querySelector('input[name="practiceAnswer'+i+'"]:checked');if(!chosen)return;
@@ -814,10 +953,14 @@ function finishPractice(timeUp){
  scoreHistory.unshift({id:uid(),date:new Date().toISOString(),mode:sessionMode,score:score,total:session.length,percent:pct,answered:sessionAnswers.length,topic:topicLabel,year:yearLabel,timeUp:!!timeUp,elapsedSeconds:Math.max(0,Number(elapsedSeconds)||0)});
  if(scoreHistory.length>100)scoreHistory=scoreHistory.slice(0,100);
  saveScores();renderScoreboard();
- resultReviewItems=session.map((q,i)=>{let a=sessionAnswers.find(x=>x.index===i);let hasAnswer=sessionMode==='timed'?examResponses[i]!==undefined:!!a;let chosen=hasAnswer?String.fromCharCode(65+(sessionMode==='timed'?examResponses[i]:a.chosen)):'Not answered';let isCorrect=hasAnswer&&(sessionMode==='timed'?Number(examResponses[i])===Number(q.answer):!!a.correct);let status=!hasAnswer?'unanswered':(isCorrect?'correct':'incorrect');let statusLabel=status==='unanswered'?'<span style="color:#9f1239;font-weight:700">Unanswered</span>':(isCorrect?'<span style="color:var(--green);font-weight:700">Correct</span>':'<span style="color:var(--red);font-weight:700">Incorrect</span>');return {html:'<article class="question"><div class="qhead"><span class="qnumber">'+(i+1)+'</span><div class="qbody"><div class="qmeta">Question '+(i+1)+' of '+session.length+(sessionMode==='timed'&&examFlags[i]?' • Flagged':'')+'</div><strong>'+esc(q.question)+'</strong></div></div><p class="muted">Your answer: '+chosen+' • Correct answer: '+(q.answer>=0?String.fromCharCode(65+q.answer):'Not set')+' • '+statusLabel+'</p>'+(renderExplanation(q)||'<p class="muted">No explanation was provided for this question.</p>')+'</article>',status};});
+ resultReviewItems=session.map((q,i)=>{let a=sessionAnswers.find(x=>x.index===i);let hasAnswer=sessionMode==='timed'?examResponses[i]!==undefined:!!a;let chosen=hasAnswer?String.fromCharCode(65+(sessionMode==='timed'?examResponses[i]:a.chosen)):'Not answered';let isCorrect=hasAnswer&&(sessionMode==='timed'?Number(examResponses[i])===Number(q.answer):!!a.correct);let status=!hasAnswer?'unanswered':(isCorrect?'correct':'incorrect');let statusLabel=status==='unanswered'?'<span style="color:#9f1239;font-weight:700">Unanswered</span>':(isCorrect?'<span style="color:var(--green);font-weight:700">Correct</span>':'<span style="color:var(--red);font-weight:700">Incorrect</span>');return {html:'<article class="question" id="resultQuestion'+(i+1)+'"><div class="qhead"><span class="qnumber">'+(i+1)+'</span><div class="qbody"><div class="qmeta">Question '+(i+1)+' of '+session.length+(sessionMode==='timed'&&examFlags[i]?' • Flagged':'')+'</div>'+renderRichText(q.question)+'</div></div><p class="muted">Your answer: '+chosen+' • Correct answer: '+(q.answer>=0?String.fromCharCode(65+q.answer):'Not set')+' • '+statusLabel+'</p>'+(renderExplanation(q)||'<p class="muted">No explanation was provided for this question.</p>')+'</article>',status};});
  resultReviewFilter='all';renderFinishedReview(timeUp,pct,sessionAnswers.length);
 }
 function setResultReviewFilter(filter){resultReviewFilter=filter;renderFinishedReview(false);}
+function jumpToFinishedQuestion(index){
+ resultReviewFilter='all';renderFinishedReview();
+ requestAnimationFrame(()=>document.getElementById('resultQuestion'+(Number(index)+1))?.scrollIntoView({behavior:'smooth',block:'start'}));
+}
 function renderFinishedReview(timeUp=false,pct=null,answeredCount=null){
  let area=document.getElementById('practiceArea');if(!area)return;
  let correctCount=resultReviewItems.filter(x=>x.status==='correct').length,incorrectCount=resultReviewItems.filter(x=>x.status==='incorrect').length,unansweredCount=resultReviewItems.filter(x=>x.status==='unanswered').length;
@@ -826,8 +969,10 @@ function renderFinishedReview(timeUp=false,pct=null,answeredCount=null){
  let answeredValue=answeredCount===null?correctCount+incorrectCount:answeredCount;
  let filters=[['all','All',resultReviewItems.length],['correct','Correct',correctCount],['incorrect','Incorrect',incorrectCount],['unanswered','Unanswered',unansweredCount]];
  let chips=filters.map(([key,label,count])=>'<button type="button" class="filter-chip '+(resultReviewFilter===key?'selected':'')+'" onclick="setResultReviewFilter(\''+key+'\')">'+label+' <span>('+count+')</span></button>').join('');
- area.innerHTML='<div class="card"><h2>'+(sessionMode==='timed'?'Exam Mode':'Study Mode')+' complete</h2><div class="statgrid"><div class="stat"><strong>'+correctCount+'</strong><span class="muted">Correct</span></div><div class="stat"><strong>'+incorrectCount+'</strong><span class="muted">Incorrect</span></div><div class="stat"><strong>'+unansweredCount+'</strong><span class="muted">Unanswered</span></div></div><p>'+((timeUp)?'Time is up. ':'')+'You answered '+answeredValue+' of '+resultReviewItems.length+' question(s). Score: '+pctValue+'%.</p><button class="primary" onclick="startPractice()">Practice again</button></div><div class="card"><h3>Review questions</h3><div class="filter-row">'+chips+'</div></div>'+(shown||'<div class="card empty">No questions in this category.</div>');
+ let navigator=resultReviewItems.map((item,i)=>'<button type="button" class="'+item.status+'" aria-label="Review question '+(i+1)+'" onclick="jumpToFinishedQuestion('+i+')">'+(i+1)+'</button>').join('');
+ area.innerHTML='<div class="card"><h2>'+(sessionMode==='timed'?'Exam Mode':'Study Mode')+' complete</h2><div class="statgrid"><div class="stat"><strong>'+correctCount+'</strong><span class="muted">Correct</span></div><div class="stat"><strong>'+incorrectCount+'</strong><span class="muted">Incorrect</span></div><div class="stat"><strong>'+unansweredCount+'</strong><span class="muted">Unanswered</span></div></div><p>'+((timeUp)?'Time is up. ':'')+'You answered '+answeredValue+' of '+resultReviewItems.length+' question(s). Score: '+pctValue+'%.</p><button class="primary" onclick="startPractice()">Practice again</button></div><div class="card"><h3>Question navigator</h3><p class="muted">Tap any number to jump to that question in your completed review.</p><div class="exam-review-list">'+navigator+'</div></div><div class="card"><h3>Review questions</h3><div class="filter-row">'+chips+'</div></div>'+(shown||'<div class="card empty">No questions in this category.</div>');
 }
+
 function formatDuration(totalSeconds){let s=Math.max(0,Math.floor(Number(totalSeconds)||0)),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),r=s%60;return h? h+' hr '+m+' min '+r+' sec':m?m+' min '+r+' sec':r+' sec'}
 function renderScoreboard(){
  let sessions=document.getElementById('scoreSessions');if(!sessions)return;
@@ -1024,7 +1169,10 @@ function applyImportPlan(plan){
  }
  // Commit all related records together. If storage rejects any write, restore every prior value.
  const keys=[KEY,SCORE_KEY,SUB_KEY,MISTAKE_KEY,MISTAKE_STATS_KEY,BOOKMARK_KEY];
- if(typeof COLLECTION_DRAFT_KEY!=='undefined')keys.push(COLLECTION_DRAFT_KEY);
+ const hasCollectionModule=typeof window.collectionDraftStorageKey==='function';
+ const collectionStorageKey=hasCollectionModule?window.collectionDraftStorageKey():null;
+ if(hasCollectionModule&&!collectionStorageKey)throw new Error('The owner-specific Annual Collection storage key is unavailable. Refresh the app and try again; no backup data was changed.');
+ if(collectionStorageKey)keys.push(collectionStorageKey);
  if(typeof SAT_SETTINGS_KEY!=='undefined')keys.push(SAT_SETTINGS_KEY);
  if(nextActiveExam)keys.push(ACTIVE_EXAM_KEY);
  const before=Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));
@@ -1035,7 +1183,7 @@ function applyImportPlan(plan){
   localStorage.setItem(MISTAKE_KEY,JSON.stringify(nextMistakes));
   localStorage.setItem(MISTAKE_STATS_KEY,JSON.stringify(nextMistakeStats));
   localStorage.setItem(BOOKMARK_KEY,JSON.stringify(nextBookmarks));
-  if(typeof COLLECTION_DRAFT_KEY!=='undefined')localStorage.setItem(COLLECTION_DRAFT_KEY,JSON.stringify(nextCollections));
+  if(collectionStorageKey)localStorage.setItem(collectionStorageKey,JSON.stringify(nextCollections));
   if(typeof SAT_SETTINGS_KEY!=='undefined'&&nextSettings)localStorage.setItem(SAT_SETTINGS_KEY,JSON.stringify(nextSettings));
   if(nextActiveExam)localStorage.setItem(ACTIVE_EXAM_KEY,JSON.stringify(nextActiveExam));
  }catch(err){
@@ -1043,7 +1191,7 @@ function applyImportPlan(plan){
   throw new Error('The browser could not save the complete import. Existing saved data was restored where storage allowed. Free some device storage and try again. '+err.message);
  }
  questions=plan.nextQuestions;scoreHistory=nextScores;submissions=nextSubmissions;mistakeIds=nextMistakes;mistakeStats=nextMistakeStats;bookmarkIds=nextBookmarks;
- if(typeof collectionDrafts!=='undefined'){collectionDrafts=nextCollections;for(const year of Object.keys(collectionDrafts))if(navigator.onLine&&window.scheduleCollectionSync)scheduleCollectionSync(year);}
+ if(typeof collectionDrafts!=='undefined'){collectionDrafts=nextCollections;for(const year of Object.keys(collectionDrafts))if(navigator.onLine&&typeof window.scheduleCollectionSync==='function')window.scheduleCollectionSync(year);}
  if(typeof satUserSettings!=='undefined'&&nextSettings){satUserSettings=nextSettings;applyUserSettings();}
  if(window.queueOfficialQuestionSync){const oldIds=new Set(plan.baseQuestions.map(q=>String(q.id)));for(const q of plan.nextQuestions)if(!oldIds.has(String(q.id)))queueOfficialQuestionSync(q,'insert');}
  renderAll();renderDuplicateManager();renderMistakes();renderScoreboard();renderSubmissions();renderBookmarks();
@@ -1052,8 +1200,8 @@ function applyImportPlan(plan){
  alert(label+' Existing records were preserved.');
 }
 document.getElementById('importFile').addEventListener('change',async e=>{
- const file=e.target.files[0];if(!file)return;
- if(!satCan('add_questions')){alert('You do not have permission to import questions.');e.target.value='';return;}
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(!satCan('add_questions')){alert('Only administrators with question-management permission can use the administrator import. Students should use My Private Questions.');e.target.value='';return;}
  try{
   const raw=await file.text();let items,backupData=null;
   if(file.name.toLowerCase().endsWith('.csv'))items=parseCSV(raw);
@@ -1083,21 +1231,36 @@ document.getElementById('importFile').addEventListener('change',async e=>{
     if(!restoredPrivate.refreshed)privateQuestionMessage('Private questions were saved, but the list could not refresh. Reopen this tab while online.');
    }
   }else{
+   if(!window.saveCollectionDraftQuestion)throw new Error('Annual Collections could not be initialized. Refresh and try again.');
    const preview=normalizePrivateImport(items);
-   if(!preview.valid.length)throw new Error('No valid question rows were found. Each question needs a question text, at least two options, and a correct answer.');
-   if(!confirm('Private import preview\n\nFile: '+file.name+'\nValid questions: '+preview.valid.length+'\nInvalid rows: '+preview.invalid+'\n\nThese questions will be saved only in your Private Questions staging area. They will not enter the official Question Bank or Practice/Exam Mode. Continue?')){document.getElementById('importStatus').textContent='Import cancelled. No data was changed.';return;}
-   const result=await savePrivateQuestions(preview.valid);
-   document.getElementById('importStatus').textContent=result.inserted+' private question(s) imported; '+result.duplicates+' duplicate(s) skipped; '+preview.invalid+' invalid row(s) ignored.';
-   switchTab('privateQuestions');
+   const annualItems=preview.valid.filter(q=>String(q.year||'').trim()&&String(q.year||'').trim()!=='Not specified');
+   const noYear=preview.valid.length-annualItems.length;
+   if(!annualItems.length)throw new Error('No valid questions with an examination year were found. Each imported annual question needs a year, question text, at least two choices, and a correct answer.');
+   if(!confirm('Annual Collection import preview\n\nFile: '+file.name+'\nValid questions with an examination year: '+annualItems.length+'\nMissing-year rows: '+noYear+'\nInvalid rows: '+preview.invalid+'\n\nThese questions will be saved as private annual collection drafts. They will not enter the official Question Bank or Practice / Exam Mode. Continue?')){document.getElementById('importStatus').textContent='Import cancelled. No data was changed.';return;}
+   let inserted=0,duplicates=0;
+   for(const question of annualItems){
+    if(saveCollectionDraftQuestion(question,{silent:true}))inserted++;
+    else duplicates++;
+   }
+   await loadAnnualCollections(false);
+   const label=inserted+' question(s) added to Annual Collections; '+duplicates+' duplicate(s) skipped; '+noYear+' missing-year row(s) skipped; '+preview.invalid+' invalid row(s) ignored.';
+   document.getElementById('importStatus').textContent=label;
+   switchTab('collections');
   }
  }catch(err){alert('Import failed: '+(err.message||'Unknown error'));}
  finally{e.target.value='';}
 });
 
-
 let privateQuestionsCache=[];
+let privateQuestionsOwnerId=null;
 function cleanPrivateQuestion(q){
  const out={...q};delete out._privateId;delete out.created_at;delete out.updated_at;delete out.owner_id;return out;
+}
+function privateQuestionAccountAllowed(){
+ return !!(satCurrentUser&&satCurrentProfile&&['student','main_admin','additional_admin'].includes(satCurrentProfile.role));
+}
+function privateQuestionTransferAllowed(){
+ return !!(privateQuestionAccountAllowed()&&satCurrentProfile.role!=='student'&&satCan('add_questions'));
 }
 function normalizePrivateImport(items){
  const valid=[];let invalid=0;
@@ -1120,30 +1283,35 @@ function privateQuestionMessage(message,isError=false){
  if(isError)console.error(message);
 }
 async function loadPrivateQuestions(){
- if(!satCan('add_questions'))return false;
- if(!satSupabase||!satCurrentUser||!navigator.onLine){privateQuestionMessage('Connect to the internet to load private questions.',true);return false;}
+ if(!privateQuestionAccountAllowed()){privateQuestionsCache=[];privateQuestionsOwnerId=null;renderPrivateQuestions();return false;}
+ if(!satSupabase||!navigator.onLine){privateQuestionMessage('Connect to the internet to load your account’s private questions.',true);return false;}
+ const ownerId=satCurrentUser.id;
+ if(privateQuestionsOwnerId!==ownerId){privateQuestionsCache=[];privateQuestionsOwnerId=ownerId;renderPrivateQuestions();}
  privateQuestionMessage('Loading your private questions…');
  try{
-  const {data,error}=await satSupabase.from('private_questions').select('id,question_data,created_at,updated_at').eq('owner_id',satCurrentUser.id).order('created_at',{ascending:false});
+  const {data,error}=await satSupabase.from('private_questions').select('id,question_data,created_at,updated_at').eq('owner_id',ownerId).order('created_at',{ascending:false});
   if(error)throw error;
+  if(satCurrentUser?.id!==ownerId)return false;
   privateQuestionsCache=(data||[]).map(row=>({...row.question_data,_privateId:row.id}));
+  privateQuestionsOwnerId=ownerId;
   renderPrivateQuestions();
-  privateQuestionMessage(privateQuestionsCache.length+' private question(s) loaded. Only your account can access this staging list.');
+  privateQuestionMessage(privateQuestionsCache.length+' private question(s) loaded. This list contains only questions owned by your signed-in account.');
   return true;
- }catch(err){privateQuestionMessage('Could not load private questions: '+(err.message||'Unknown error'),true);return false;}
+ }catch(err){privateQuestionMessage('Could not load your private questions: '+(err.message||'Unknown error'),true);return false;}
 }
 async function savePrivateQuestions(items){
- if(!satCan('add_questions')||!satSupabase||!satCurrentUser||!navigator.onLine)throw new Error('An administrator with add_questions permission and an internet connection is required.');
+ if(!privateQuestionAccountAllowed()||!satSupabase||!navigator.onLine)throw new Error('Sign in to an approved student or administrator account and connect to the internet to save private questions.');
+ const ownerId=satCurrentUser.id;
  const valid=normalizePrivateImport(items).valid;
- if(!valid.length)return {inserted:0,duplicates:0};
- const {data:existing,error:readError}=await satSupabase.from('private_questions').select('question_data').eq('owner_id',satCurrentUser.id);
+ if(!valid.length)return {inserted:0,duplicates:0,invalid:items.length,insertedIds:[],refreshed:true};
+ const {data:existing,error:readError}=await satSupabase.from('private_questions').select('question_data').eq('owner_id',ownerId);
  if(readError)throw readError;
  const seen=new Set((existing||[]).map(row=>duplicateFingerprint(row.question_data,row.question_data?.year)));
  const rows=[];
  for(const q of valid){
   const key=duplicateFingerprint(q,q.year);
   if(key&&seen.has(key))continue;
-  rows.push({owner_id:satCurrentUser.id,question_data:q});
+  rows.push({owner_id:ownerId,question_data:q});
   if(key)seen.add(key);
  }
  let insertedIds=[];
@@ -1151,7 +1319,7 @@ async function savePrivateQuestions(items){
   const {data:insertedRows,error}=await satSupabase.from('private_questions').insert(rows).select('id');
   if(error)throw error;
   insertedIds=(insertedRows||[]).map(row=>row.id).filter(Boolean);
-  if(insertedIds.length!==rows.length)throw new Error('The database did not confirm every inserted private question. Check the Private Questions list before retrying.');
+  if(insertedIds.length!==rows.length)throw new Error('The database did not confirm every inserted private question. Check your private list before retrying.');
  }
  const refreshed=await loadPrivateQuestions();
  return {inserted:rows.length,duplicates:valid.length-rows.length,invalid:items.length-valid.length,insertedIds,refreshed};
@@ -1163,101 +1331,131 @@ async function restorePrivateQuestionsFromBackup(items){
 function renderPrivateQuestions(){
  const list=document.getElementById('privateQuestionsList');if(!list)return;
  list.replaceChildren();
+ if(!privateQuestionAccountAllowed()){
+  const empty=document.createElement('div');empty.className='card empty';empty.textContent='Sign in to see your own private questions.';list.append(empty);return;
+ }
  if(!privateQuestionsCache.length){
-  const empty=document.createElement('div');empty.className='card empty';
-  empty.textContent='No private questions yet. Use Import JSON / CSV to add questions to this staging area.';
-  list.append(empty);return;
+  const empty=document.createElement('div');empty.className='card empty';empty.textContent='No private questions yet. Import a JSON or CSV file to create your personal private list.';list.append(empty);return;
  }
  privateQuestionsCache.forEach(q=>{
   const card=document.createElement('div');card.className='card';
-  const title=document.createElement('h3');title.textContent=q.question||'Untitled question';card.append(title);
+  const title=document.createElement('h3');title.className='rich-content';title.innerHTML=richValueToHtml(q.question||'Untitled question');card.append(title);
   const meta=document.createElement('p');meta.className='muted';meta.textContent=[q.part,q.topic,q.year,q.difficulty].filter(Boolean).join(' • ');card.append(meta);
   const choices=document.createElement('ol');
   (q.options||[]).forEach((value,index)=>{const li=document.createElement('li');li.textContent=String.fromCharCode(65+index)+'. '+String(value);choices.append(li);});
   card.append(choices);
   const answer=document.createElement('p');answer.className='muted';answer.textContent='Saved answer: '+String.fromCharCode(65+Number(q.answer||0));card.append(answer);
-  if(q.transferredToOfficial){const done=document.createElement('p');done.className='notice';done.textContent='Transferred to the official Question Bank. The private copy is retained because cleanup needs attention.';card.append(done);}
+  if(q.transferredToOfficial){const done=document.createElement('p');done.className='notice';done.textContent='An administrator has also added this question to the official Question Bank. Your private copy remains here.';card.append(done);}
   const details=document.createElement('details');const summary=document.createElement('summary');summary.textContent='Edit private question';details.append(summary);
   const form=document.createElement('form');form.className='private-question-editor';
-  const addField=(labelText,value,multiline=false)=>{
+  const addField=(labelText,value,multiline=false,rich=false)=>{
    const label=document.createElement('label');label.textContent=labelText;
    const field=document.createElement(multiline?'textarea':'input');
    if(multiline)field.rows=labelText==='Answer choices (one per line)'?6:3;
+   if(rich)field.dataset.richText='true';
    field.value=value??'';label.append(field);form.append(label);return field;
   };
-  const questionField=addField('Question',q.question,true);
+  const questionField=addField('Question',q.question,true,true);
   const partField=addField('Part (English or Maths)',q.part||'');
   const topicField=addField('Topic',q.topic||'');
   const yearField=addField('Year',q.year||'');
   const difficultyField=addField('Difficulty',q.difficulty||'');
   const optionsField=addField('Answer choices (one per line)',(q.options||[]).join('\n'),true);
   const answerField=addField('Correct answer (letter A, B, C… or zero-based number)',String(q.answer));
-  const explanationField=addField('Explanation',q.explanation||'',true);
+  const explanationField=addField('Explanation',q.explanation||'',true,true);
+  enhanceRichTextEditors(form);
   const save=document.createElement('button');save.type='submit';save.className='primary';save.textContent='Save edits';form.append(save);
   form.addEventListener('submit',async event=>{
    event.preventDefault();save.disabled=true;
    try{
-    const candidate={...cleanPrivateQuestion(q),question:questionField.value,part:partField.value.trim(),topic:topicField.value.trim(),year:yearField.value.trim(),difficulty:difficultyField.value.trim(),options:optionsField.value.split('\n').map(v=>v.trim()).filter(Boolean),answer:answerField.value.trim(),explanation:explanationField.value,explanationDetails:q.explanationDetails||{}};
+    const candidate={...cleanPrivateQuestion(q),question:getRichElementValue(questionField),part:partField.value.trim(),topic:topicField.value.trim(),year:yearField.value.trim(),difficulty:difficultyField.value.trim(),options:optionsField.value.split('\n').map(v=>v.trim()).filter(Boolean),answer:answerField.value.trim(),explanation:getRichElementValue(explanationField),explanationDetails:q.explanationDetails||{}};
     const parsed=normalizePrivateImport([candidate]);
     if(parsed.valid.length!==1)throw new Error('Please provide a question, at least two non-empty choices, and a valid correct answer.');
     const {error}=await satSupabase.from('private_questions').update({question_data:parsed.valid[0],updated_at:new Date().toISOString()}).eq('id',q._privateId).eq('owner_id',satCurrentUser.id);
     if(error)throw error;
-    await loadPrivateQuestions();privateQuestionMessage('Private question updated.');
+    await loadPrivateQuestions();privateQuestionMessage('Your private question was updated.');
    }catch(err){alert('Could not save edit: '+err.message);}
    finally{save.disabled=false;}
   });
   details.append(form);card.append(details);
   const actions=document.createElement('div');actions.className='actions';
   const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Delete';del.onclick=()=>deletePrivateQuestion(q._privateId);actions.append(del);
-  const transfer=document.createElement('button');transfer.type='button';transfer.className='primary';transfer.textContent=q.transferredToOfficial?'Already transferred':'Transfer to Question Bank';transfer.disabled=!!q.transferredToOfficial;transfer.onclick=()=>transferPrivateQuestion(q._privateId);actions.append(transfer);
+  if(privateQuestionTransferAllowed()){
+   const annual=document.createElement('button');annual.type='button';annual.className='secondary';annual.textContent='Add to Annual Collection';annual.onclick=()=>addPrivateQuestionToAnnual(q._privateId);actions.append(annual);
+   const official=document.createElement('button');official.type='button';official.className='primary';official.textContent=q.transferredToOfficial?'Already in Question Bank':'Add to Question Bank';official.disabled=!!q.transferredToOfficial;official.onclick=()=>addPrivateQuestionToOfficial(q._privateId);actions.append(official);
+  }
   card.append(actions);list.append(card);
  });
 }
 async function deletePrivateQuestion(id){
- if(!satCan('add_questions')||!satCurrentUser||!navigator.onLine)return;
- if(!confirm('Delete this private question permanently?'))return;
+ if(!privateQuestionAccountAllowed()||!satCurrentUser||!navigator.onLine)return;
+ if(!confirm('Delete this private question permanently from your account?'))return;
  try{
   const {error}=await satSupabase.from('private_questions').delete().eq('id',id).eq('owner_id',satCurrentUser.id);
   if(error)throw error;
-  await loadPrivateQuestions();privateQuestionMessage('Private question deleted.');
+  await loadPrivateQuestions();privateQuestionMessage('Private question deleted from your account.');
  }catch(err){privateQuestionMessage('Delete failed: '+err.message,true);}
 }
 function exportPrivateQuestions(){
- if(!satCan('add_questions'))return;
+ if(!privateQuestionAccountAllowed()){alert('Sign in to export your private questions.');return;}
  const rows=privateQuestionsCache.map(cleanPrivateQuestion);
  const data={app:'SAT EXCELLENCE PRIVATE QUESTIONS',version:1,exported:new Date().toISOString(),questions:rows};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'});
  const url=URL.createObjectURL(blob),a=document.createElement('a');
- a.href=url;a.download='SAT_EXCELLENCE_Private_Questions.json';document.body.appendChild(a);a.click();a.remove();
+ a.href=url;a.download='SAT_EXCELLENCE_My_Private_Questions.json';document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1500);
 }
-async function transferPrivateQuestion(id){
- if(!satCan('add_questions')||!satSupabase||!satCurrentUser||!navigator.onLine){alert('Connect to the internet with an authorized administrator account before transferring.');return;}
+function addPrivateQuestionToAnnual(id){
+ if(!privateQuestionTransferAllowed()){alert('Only a non-student administrator with add_questions permission can add a question to Annual Collections.');return;}
+ if(!window.saveCollectionDraftQuestion){alert('Annual Collections are not available. Refresh the app and try again.');return;}
  const q=privateQuestionsCache.find(item=>item._privateId===id);if(!q)return;
- if(q.transferredToOfficial){alert('This question has already been transferred.');return;}
- if(!confirm('Transfer this question to the shared official Question Bank? It will become available in the official bank after the transfer succeeds.'))return;
+ if(!q.year||q.year==='Not specified'){alert('Add an examination year to this private question before adding it to Annual Collections.');return;}
+ const copy={...cleanPrivateQuestion(q),status:'Draft'};
+ const added=saveCollectionDraftQuestion(copy,{silent:true});
+ if(!added){privateQuestionMessage('This question is already present in that annual collection, or the collection is locked.');return;}
+ loadAnnualCollections(false);privateQuestionMessage('A copy was added to the private Annual Collection. The original private question remains in your private list.');switchTab('collections');
+}
+async function addPrivateQuestionToOfficial(id){
+ if(!privateQuestionTransferAllowed()){alert('Only a non-student administrator with add_questions permission can add a question to the official Question Bank.');return;}
+ if(!satSupabase||!satCurrentUser||!navigator.onLine){alert('Connect to the internet with an authorized administrator account first.');return;}
+ const q=privateQuestionsCache.find(item=>item._privateId===id);if(!q)return;
+ if(q.transferredToOfficial){alert('This private question is already marked as added to the official Question Bank.');return;}
  try{
   const {data:officialRows,error:readError}=await satSupabase.from('questions').select('id,part,topic,year,question,options').eq('status','Verified');
   if(readError)throw readError;
   const fingerprint=duplicateFingerprint(q,q.year);
   const duplicate=(officialRows||[]).some(row=>String(row.id)===String(q.id)||duplicateFingerprint(row,row.year)===fingerprint);
-  if(duplicate){alert('A matching question already exists in the official Question Bank. The private copy was kept; no second copy was published.');return;}
+  if(duplicate){privateQuestionMessage('A matching question is already in the official Question Bank. Your private copy was kept.');return;}
   const payload={id:String(q.id||uid()),part:q.part||'',topic:q.topic||'',year:q.year||'',difficulty:q.difficulty||null,question:q.question,options:q.options,answer:Number(q.answer),explanation:q.explanation||'',explanation_details:q.explanationDetails||{},status:'Verified',created_by:satCurrentUser.id};
   const {error}=await satSupabase.from('questions').insert(payload);
   if(error)throw error;
-  const {error:deleteError}=await satSupabase.from('private_questions').delete().eq('id',id).eq('owner_id',satCurrentUser.id);
-  if(deleteError){
-   const retained={...cleanPrivateQuestion(q),transferredToOfficial:true};
-   const {error:updateError}=await satSupabase.from('private_questions').update({question_data:retained,updated_at:new Date().toISOString()}).eq('id',id).eq('owner_id',satCurrentUser.id);
-   await loadPrivateQuestions();
-   if(updateError)throw new Error('The question reached the official bank, but the private copy could not be marked as transferred. Check the official bank before trying again.');
-   alert('Transferred successfully. The private copy remains marked as transferred because it could not be removed.');
-  }else{
-   await loadPrivateQuestions();alert('Question transferred successfully to the official Question Bank.');
-  }
+  const retained={...cleanPrivateQuestion(q),transferredToOfficial:true};
+  const {error:updateError}=await satSupabase.from('private_questions').update({question_data:retained,updated_at:new Date().toISOString()}).eq('id',id).eq('owner_id',satCurrentUser.id);
+  if(updateError)throw new Error('The official question was added, but the private copy could not be marked. Check the Question Bank before retrying.');
+  await loadPrivateQuestions();
   if(window.loadSharedQuestions)await loadSharedQuestions();
- }catch(err){alert('Transfer failed: '+(err.message||'Unknown error'));}
+  privateQuestionMessage('Question added to the official Question Bank. The private original remains in your private list.');
+ }catch(err){alert('Could not add the question to the official bank: '+(err.message||'Unknown error'));}
 }
+
+document.getElementById('privateQuestionImportFile').addEventListener('change',async e=>{
+ const file=e.target.files&&e.target.files[0];if(!file)return;
+ if(!privateQuestionAccountAllowed()){alert('Sign in to an approved account before importing your private questions.');e.target.value='';return;}
+ try{
+  const raw=await file.text();let items,backupData=null;
+  if(file.name.toLowerCase().endsWith('.csv'))items=parseCSV(raw);
+  else{backupData=JSON.parse(raw);items=Array.isArray(backupData)?backupData:(Array.isArray(backupData.questions)?backupData.questions:[]);}
+  if(backupData&&!Array.isArray(backupData)&&(backupData.app==='SAT EXCELLENCE'||backupData.backupType==='year-questions'))throw new Error('Use the administrator Backup and Restore area for full or year-specific backups. This control accepts ordinary JSON question lists or CSV files only.');
+  if(!Array.isArray(items))throw new Error('The file must contain a list of questions.');
+  const preview=normalizePrivateImport(items);
+  if(!preview.valid.length)throw new Error('No valid questions found. Each question needs question text, at least two options, and a correct answer.');
+  if(!confirm('Your private import preview\n\nFile: '+file.name+'\nValid questions: '+preview.valid.length+'\nInvalid rows: '+preview.invalid+'\n\nThese questions will be saved only to your own account. They will not be added to the official bank or annual collections. Continue?'))return;
+  const result=await savePrivateQuestions(preview.valid);
+  privateQuestionMessage(result.inserted+' private question(s) saved to your account; '+result.duplicates+' duplicate(s) skipped; '+preview.invalid+' invalid row(s) ignored.');
+  switchTab('privateQuestions');
+ }catch(err){alert('Private import failed: '+(err.message||'Unknown error'));}
+ finally{e.target.value='';}
+});
 
 function parseCSV(s){
  let rows=[],row=[],cell='',quoted=false;
@@ -1269,7 +1467,7 @@ function parseCSV(s){
 }
 let satAppStartedFor=null;
 async function startSATApp(){
- const ownerId=satCurrentUser?.id||satCurrentProfile?.id||'offline-device';
+ const ownerId=satCurrentUser?.id?('online:'+satCurrentUser.id):('offline:'+(satCurrentProfile?.id||'device'));
  if(satAppStartedFor===ownerId)return;
  satAppStartedFor=ownerId;
  if(timer){clearInterval(timer);timer=null;}
@@ -1284,7 +1482,7 @@ async function startSATApp(){
   restoreActiveExam();
   if(window.loadSharedSubmissions)await loadSharedSubmissions();
   if(window.loadAnnualCollections)await loadAnnualCollections(false);
-  if(satCan('add_questions')&&navigator.onLine)await loadPrivateQuestions();
+  if(satCurrentUser&&navigator.onLine)await loadPrivateQuestions();
  }catch(error){console.warn('Shared data could not be loaded; using saved local data.',error);}
 }
 
@@ -1304,9 +1502,9 @@ function showAuthMode(mode){document.getElementById('loginForm').style.display=m
 function lockSATApp(message,type='info'){document.body.classList.add('auth-locked');document.getElementById('authUserBar').style.display=satCurrentUser?'flex':'none';if(satCurrentUser)document.getElementById('signedInLabel').textContent=(satCurrentProfile?.full_name||satCurrentProfile?.Username||satCurrentUser.email)+' • awaiting access';if(message)authMessage(message,type);}
 function satCan(permission){if(!satCurrentProfile)return false;if(satCurrentProfile.role==='main_admin')return true;if(satCurrentProfile.role!=='additional_admin')return false;const perms=satCurrentProfile.Permissions||{};return perms[permission]===true;}
 function requireBackupPermission(){if(!satCan('add_questions')){alert('Backup and restore are available only to administrators with question-management permission.');return false;}return true;}
-function applySATRoleUI(profile){const isStudent=profile.role==='student';const addAllowed=satCan('add_questions');const editAllowed=satCan('edit_questions');const deleteAllowed=satCan('delete_questions');const reviewAllowed=satCan('review_submissions');const duplicateAllowed=profile.role==='main_admin'||(profile.role==='additional_admin'&&(addAllowed||editAllowed||deleteAllowed));
+function applySATRoleUI(profile){const isStudent=profile.role==='student';const addAllowed=!isStudent&&satCan('add_questions');const editAllowed=satCan('edit_questions');const deleteAllowed=satCan('delete_questions');const reviewAllowed=satCan('review_submissions');const duplicateAllowed=profile.role==='main_admin'||(profile.role==='additional_admin'&&(addAllowed||editAllowed||deleteAllowed));
  const setTab=(name,visible)=>{const b=document.querySelector('nav [data-tab="'+name+'"]');if(b)b.style.display=visible?'':'none';const panel=document.getElementById(name);if(panel)panel.style.display=visible?'':'none';};
- setTab('add',addAllowed);setTab('collections',addAllowed);setTab('privateQuestions',addAllowed);const localSyncButton=document.getElementById('syncLocalQuestionsBtn');if(localSyncButton)localSyncButton.style.display=addAllowed?'':'none';const settingsBackupActions=document.getElementById('settingsBackupActions');if(settingsBackupActions)settingsBackupActions.style.display=addAllowed?'':'none';const homeBackupCard=document.getElementById('homeBackupCard');if(homeBackupCard)homeBackupCard.style.display=addAllowed?'':'none';const settingsBackupHeading=document.getElementById('settingsBackupHeading');if(settingsBackupHeading)settingsBackupHeading.style.display=addAllowed?'':'none';const settingsBackupDescription=document.getElementById('settingsBackupDescription');if(settingsBackupDescription)settingsBackupDescription.style.display=addAllowed?'':'none';const backupPanel=document.getElementById('backupPanel');if(backupPanel&&!addAllowed)backupPanel.style.display='none';setTab('duplicates',duplicateAllowed);setTab('adminStudents',profile.role==='main_admin'||satCan('view_students'));setTab('adminManagement',profile.role==='main_admin');
+ setTab('add',addAllowed);setTab('collections',addAllowed);setTab('privateQuestions',isStudent||addAllowed);const privateHeading=document.querySelector('#privateQuestions h2');if(privateHeading)privateHeading.textContent=isStudent?'My Private Questions':'Private Questions';const localSyncButton=document.getElementById('syncLocalQuestionsBtn');if(localSyncButton)localSyncButton.style.display=addAllowed?'':'none';const settingsBackupActions=document.getElementById('settingsBackupActions');if(settingsBackupActions)settingsBackupActions.style.display=addAllowed?'':'none';const homeBackupCard=document.getElementById('homeBackupCard');if(homeBackupCard)homeBackupCard.style.display=addAllowed?'':'none';const settingsBackupHeading=document.getElementById('settingsBackupHeading');if(settingsBackupHeading)settingsBackupHeading.style.display=addAllowed?'':'none';const settingsBackupDescription=document.getElementById('settingsBackupDescription');if(settingsBackupDescription)settingsBackupDescription.style.display=addAllowed?'':'none';const backupPanel=document.getElementById('backupPanel');if(backupPanel&&!addAllowed)backupPanel.style.display='none';setTab('duplicates',duplicateAllowed);setTab('adminStudents',profile.role==='main_admin'||satCan('view_students'));setTab('adminManagement',profile.role==='main_admin');
  const submissionCards=document.querySelectorAll('#submissions > .card');if(submissionCards[1])submissionCards[1].style.display=reviewAllowed?'':'none';if(submissionCards[2])submissionCards[2].style.display=(isStudent||reviewAllowed)?'':'none';
  /* Home statistics remain visible; backup visibility uses the dedicated card ID above. */
  const exportAction=document.querySelector('#library .card .actions');if(exportAction)exportAction.style.display=isStudent?'none':'';
@@ -1458,32 +1656,52 @@ async function changeAdditionalAdminRole(profile,makeAdmin){
 }
 document.getElementById('refreshAdminManagement')?.addEventListener('click',loadAdminManagement);
 const OFFLINE_PROFILE_KEY='sat_excellence_offline_student_profile_v1';
-async function unlockOfflineStudent(){
+async function unlockOfflineStudent(renderOnly=false){
  let cached=null;try{cached=JSON.parse(localStorage.getItem(OFFLINE_PROFILE_KEY)||'null')}catch(e){}
  if(!cached||cached.Status!=='approved'||cached.role!=='student'||!cached.id)return false;
  satCurrentUser=null;satCurrentProfile={...cached,role:'student',Status:'approved',Permissions:{}};
- applySATRoleUI(satCurrentProfile);document.body.classList.remove('auth-locked');document.getElementById('authUserBar').style.display='flex';document.getElementById('signedInLabel').textContent=(cached.full_name||cached.Username||'Student')+' • offline study mode';
- await startSATApp();return true;
+ applySATRoleUI(satCurrentProfile);document.body.classList.remove('auth-locked');
+ document.getElementById('authUserBar').style.display='flex';
+ document.getElementById('signedInLabel').textContent=(cached.full_name||cached.Username||'Student')+' • offline study mode';
+ updateSignOutVisibility();
+ startSATApp();
+ return true;
 }
+
 async function unlockSATApp(profile,user){
  satCurrentUser=user;satCurrentProfile=profile;
  try{if(profile.role==='student')localStorage.setItem(OFFLINE_PROFILE_KEY,JSON.stringify({id:profile.id,Username:profile.Username||'',full_name:profile.full_name||'',Status:'approved',role:'student',Permissions:{}}));else localStorage.removeItem(OFFLINE_PROFILE_KEY);}catch(e){}
- applySATRoleUI(profile);document.body.classList.remove('auth-locked');document.getElementById('authUserBar').style.display='flex';document.getElementById('signedInLabel').textContent=(profile.full_name||profile.Username||user.email)+' • '+profile.role;await startSATApp();
+ applySATRoleUI(profile);document.body.classList.remove('auth-locked');document.getElementById('authUserBar').style.display='flex';document.getElementById('signedInLabel').textContent=(profile.full_name||profile.Username||user.email)+' • '+profile.role;updateSignOutVisibility();startSATApp();
 }
 async function loadSATProfile(user){const {data,error}=await satSupabase.from('profiles').select('id,Username,full_name,role,Status,Permissions').eq('id',user.id).maybeSingle();if(error)throw error;return data;}
 async function checkSATUser(user){
  const generation=++satAuthCheckGeneration;
- if(!user){satAppStartedFor=null;satCurrentUser=null;satCurrentProfile=null;if(!navigator.onLine&&await unlockOfflineStudent())return;if(navigator.onLine){try{localStorage.removeItem(OFFLINE_PROFILE_KEY)}catch(e){}}lockSATApp();return;}
+ if(!user){
+  satAppStartedFor=null;satCurrentUser=null;satCurrentProfile=null;
+  if(!navigator.onLine&&await unlockOfflineStudent())return;
+  lockSATApp();updateSignOutVisibility();return;
+ }
  satCurrentUser=user;
  try{
   const profile=await loadSATProfile(user);
   if(generation!==satAuthCheckGeneration)return;
-  if(!profile){satCurrentUser=null;satCurrentProfile=null;lockSATApp('Your account profile was not found. Please contact the Main Admin.','error');return;}
-  if(profile.Status!=='approved'){const msg=profile.Status==='pending'?'Your student account is waiting for Main Admin approval. Please try signing in again after approval.':profile.Status==='rejected'?'Your registration was not approved. Please contact the Main Admin if you need help.':'Your account is not currently active. Please contact the Main Admin.';satCurrentUser=user;satCurrentProfile=profile;lockSATApp(msg,'info');return;}
-  if(!['student','main_admin','additional_admin'].includes(profile.role)){lockSATApp('This account does not have an allowed SAT EXCELLENCE role. Contact the Main Admin.','error');return;}
+  if(!profile){satCurrentUser=null;satCurrentProfile=null;lockSATApp('Your account profile was not found. Please contact the Main Admin.','error');updateSignOutVisibility();return;}
+  if(profile.Status!=='approved'){
+   try{localStorage.removeItem(OFFLINE_PROFILE_KEY)}catch(e){}
+   const msg=profile.Status==='pending'?'Your student account is waiting for Main Admin approval. Please try signing in again after approval.':profile.Status==='rejected'?'Your registration was not approved. Please contact the Main Admin if you need help.':'Your account is not currently active. Please contact the Main Admin.';
+   satCurrentUser=user;satCurrentProfile=profile;lockSATApp(msg,'info');updateSignOutVisibility();return;
+  }
+  if(!['student','main_admin','additional_admin'].includes(profile.role)){lockSATApp('This account does not have an allowed SAT EXCELLENCE role. Contact the Main Admin.','error');updateSignOutVisibility();return;}
   await unlockSATApp(profile,user);
- }catch(err){if(generation!==satAuthCheckGeneration)return;console.error('Profile check failed:',err);if(!navigator.onLine&&await unlockOfflineStudent())return;lockSATApp('We could not verify your account profile. Check your internet connection and try again. Details: '+(err.message||'Unknown error'),'error');}
+ }catch(err){
+  if(generation!==satAuthCheckGeneration)return;
+  console.error('Profile check failed:',err);
+  if(!navigator.onLine&&await unlockOfflineStudent())return;
+  lockSATApp('We could not verify your account profile. Check your internet connection and try again. Details: '+(err.message||'Unknown error'),'error');
+  updateSignOutVisibility();
+ }
 }
+
 window.satResumeOnlineSession=async function(){
  if(!navigator.onLine||!satSupabase)return false;
  const {data,error}=await satSupabase.auth.getSession();if(error)throw error;
@@ -1493,11 +1711,38 @@ document.getElementById('loginForm').addEventListener('submit',async e=>{e.preve
 document.getElementById('registerForm').addEventListener('submit',async e=>{e.preventDefault();const btn=document.getElementById('registerSubmit');btn.disabled=true;btn.textContent='Creating account…';try{const full_name=document.getElementById('registerName').value.trim(),username=document.getElementById('registerUsername').value.trim(),email=document.getElementById('registerEmail').value.normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/g,'').trim(),password=document.getElementById('registerPassword').value,password2=document.getElementById('registerPassword2').value;if(!/^[A-Za-z0-9_]{3,30}$/.test(username))throw new Error('Username must be 3–30 characters: letters, numbers, or underscore.');if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Please enter a valid email address. Check for spaces or hidden characters.');if(password!==password2)throw new Error('The two passwords do not match.');const {data,error}=await satSupabase.auth.signUp({email,password,options:{data:{username,full_name}}});if(error)throw error;if(data.session&&data.user){await checkSATUser(data.user);}else{showAuthMode('login');authMessage('Registration submitted. Check your email for confirmation if required. Your profile is pending Main Admin approval. After confirming your email, sign in to check your approval status.','success');}}catch(err){const diagnostic=[err.code?'Code: '+err.code:'',err.status?'HTTP: '+err.status:''].filter(Boolean).join(' • ');authMessage((err.message||'Registration failed. Please try again.')+(diagnostic?' ('+diagnostic+')':''),'error');}finally{btn.disabled=false;btn.textContent='Create student account';}});
 async function satSignOut(){
  if(!navigator.onLine){alert('Connect to the internet before signing out. Your offline study access will remain available until you reconnect.');return;}
- if(!satCurrentUser){try{localStorage.removeItem(OFFLINE_PROFILE_KEY)}catch(e){}satCurrentProfile=null;satAppStartedFor=null;lockSATApp('Offline study access has been cleared.','success');return;}
- try{const {error}=await satSupabase.auth.signOut();if(error)throw error;}catch(err){alert('Sign out failed: '+(err.message||'Unknown error'));return;}
- satCurrentUser=null;satCurrentProfile=null;satAppStartedFor=null;try{localStorage.removeItem(OFFLINE_PROFILE_KEY)}catch(e){}lockSATApp('You have signed out.','success');
+ const cachedProfile=(()=>{try{return localStorage.getItem(OFFLINE_PROFILE_KEY)}catch(e){return null}})();
+ try{localStorage.removeItem(OFFLINE_PROFILE_KEY)}catch(e){}
+ if(!satCurrentUser){satCurrentProfile=null;satAppStartedFor=null;privateQuestionsCache=[];privateQuestionsOwnerId=null;lockSATApp('Offline study access has been cleared.','success');updateSignOutVisibility();return;}
+ try{const {error}=await satSupabase.auth.signOut();if(error)throw error;}catch(err){if(cachedProfile){try{localStorage.setItem(OFFLINE_PROFILE_KEY,cachedProfile)}catch(e){}}alert('Sign out failed: '+(err.message||'Unknown error'));updateSignOutVisibility();return;}
+ satCurrentUser=null;satCurrentProfile=null;satAppStartedFor=null;privateQuestionsCache=[];privateQuestionsOwnerId=null;lockSATApp('You have signed out.','success');updateSignOutVisibility();
 }
-async function initSATAuthentication(){try{if(!window.supabase||!window.supabase.createClient){if(unlockOfflineStudent())return;lockSATApp('The sign-in service could not load. Connect to the internet and refresh this page.','error');return;}satSupabase=window.supabase.createClient(SAT_SUPABASE_URL,SAT_SUPABASE_PUBLISHABLE_KEY);const {data:{session},error}=await satSupabase.auth.getSession();if(error)throw error;await checkSATUser(session?.user||null);satSupabase.auth.onAuthStateChange((_event,newSession)=>{setTimeout(()=>checkSATUser(newSession?.user||null),0);});}catch(err){console.error('Authentication initialization failed:',err);if(unlockOfflineStudent())return;lockSATApp('Could not initialize sign in. Check your connection and refresh. '+(err.message||''),'error');}}
+function updateSignOutVisibility(){
+ const button=document.getElementById('satSignOutButton');
+ if(!button)return;
+ button.style.display=(navigator.onLine&&(!!satCurrentUser||satCurrentProfile?.role==='student'))?'':'none';
+}
+window.addEventListener('online',updateSignOutVisibility);
+window.addEventListener('offline',updateSignOutVisibility);
+async function initSATAuthentication(){
+ const cachedShown=!navigator.onLine&&await unlockOfflineStudent(true);
+ try{
+  if(!window.supabase||!window.supabase.createClient){
+   if(cachedShown)return;
+   lockSATApp('The sign-in service could not load. Connect to the internet and refresh this page.','error');return;
+  }
+  satSupabase=window.supabase.createClient(SAT_SUPABASE_URL,SAT_SUPABASE_PUBLISHABLE_KEY);
+  const {data:{session},error}=await satSupabase.auth.getSession();
+  if(error)throw error;
+  await checkSATUser(session?.user||null);
+  satSupabase.auth.onAuthStateChange((_event,newSession)=>{setTimeout(()=>checkSATUser(newSession?.user||null),0);});
+ }catch(err){
+  console.error('Authentication initialization failed:',err);
+  if(cachedShown||(!navigator.onLine&&await unlockOfflineStudent()))return;
+  lockSATApp('Could not initialize sign in. Check your connection and refresh. '+(err.message||''),'error');
+ }
+}
+
 initSATAuthentication();
 </script>
 
@@ -1559,7 +1804,7 @@ for(const [id,key] of Object.entries({settingTheme:'theme',settingFont:'fontSize
 window.addEventListener('online',updateConnectionStatus);window.addEventListener('offline',updateConnectionStatus);
 if(window.matchMedia){window.matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change',()=>{if(satUserSettings.theme==='system')applyUserSettings();});}
 document.getElementById('timerMinutes')?.addEventListener('input',e=>{e.target.dataset.userEdited='true';});
-applyUserSettings();updateConnectionStatus();
+applyUserSettings();updateConnectionStatus();updateSignOutVisibility();
 </script>
 <script src="./collections.js"></script>
 <script src="./shared-data.js"></script>

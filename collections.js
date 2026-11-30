@@ -1,4 +1,4 @@
-/* SAT EXCELLENCE V2.34 — private annual collections */
+/* SAT EXCELLENCE V2.39 — private annual collections */
 const COLLECTION_DRAFT_KEY = 'sat_excellence_collection_drafts_v1';
 let collectionDraftOwner = null;
 let collectionDrafts = loadCollectionDrafts();
@@ -32,13 +32,21 @@ function setCollectionMessage(message, type = 'info') {
   element.className = type === 'error' ? 'auth-message error' : 'notice';
   element.textContent = message;
 }
-function saveCollectionDraftQuestion(question) {
+function saveCollectionDraftQuestion(question, options = {}) {
+  const silent = !!options.silent;
   const year = String(question.year || '').trim();
-  if (!year) { alert('An examination year is required.'); return false; }
+  if (!year) { if (!silent) alert('An examination year is required.'); return false; }
+  const serverRow = collectionServerRows.find(row => String(row.exam_year) === year);
+  if (serverRow?.status === 'published') {
+    if (!silent) alert('This annual collection is already published and locked.');
+    return false;
+  }
   const record = collectionDrafts[year] || {questions: [], exam_completed: false};
   const key = collectionQuestionKey(question);
-  if (record.questions.some(item => String(item.id) === String(question.id) || collectionQuestionKey(item) === key)) {
-    alert('This question already exists in this annual collection.');
+  const localDuplicate = record.questions.some(item => String(item.id) === String(question.id) || collectionQuestionKey(item) === key);
+  const serverDuplicate = (serverRow?.questions || []).some(item => String(item.id) === String(question.id) || collectionQuestionKey(item) === key);
+  if (localDuplicate || serverDuplicate) {
+    if (!silent) alert('This question already exists in this annual collection.');
     return false;
   }
   record.questions.push({...question, status: 'Draft'});
@@ -159,8 +167,8 @@ function renderSelectedCollection() {
   if (list) list.innerHTML = items.length ? items.map((question, index) =>
     '<article class="question"><div class="qhead"><span class="qnumber">' + (index + 1) +
     '</span><div class="qbody"><div class="qmeta">' + esc(question.part || '') + ' • ' + esc(question.topic || '') +
-    ' • ' + esc(question.year || year) + '</div><strong>' + esc(question.question || '') +
-    '</strong></div></div><div class="muted">' + (question.options || []).map((option, i) =>
+    ' • ' + esc(question.year || year) + '</div>' + (window.renderRichText ? window.renderRichText(question.question || '') : esc(question.question || '')) +
+    '</div></div><div class="muted">' + (question.options || []).map((option, i) =>
     String.fromCharCode(65 + i) + '. ' + esc(option)).join(' · ') + '</div></article>').join('') : 'No questions have been added to this year yet.';
 }
 async function syncSelectedCollection() {
@@ -211,7 +219,9 @@ window.addEventListener('online', () => { for (const year of Object.keys(collect
 
 // Expose the handlers used by the existing form and inline controls.
 window.switchCollectionDraftAccount = switchCollectionDraftAccount;
+window.collectionDraftStorageKey = collectionDraftStorageKey;
 window.saveCollectionDraftQuestion = saveCollectionDraftQuestion;
+window.scheduleCollectionSync = scheduleCollectionSync;
 window.loadAnnualCollections = loadAnnualCollections;
 window.syncSelectedCollection = syncSelectedCollection;
 window.reviewSelectedCollection = reviewSelectedCollection;
