@@ -1,6 +1,6 @@
 const CACHE_SCOPE_KEY = self.registration.scope.replace(/[^a-z0-9]/gi, '-');
 const CACHE_PREFIX = 'sat-excellence-shell-' + CACHE_SCOPE_KEY + '-';
-const CACHE_NAME = CACHE_PREFIX + 'v239';
+const CACHE_NAME = CACHE_PREFIX + 'v240';
 const APP_SHELL = [
   './',
   './index.html',

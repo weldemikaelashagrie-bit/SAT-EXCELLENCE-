@@ -8,7 +8,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>SAT EXCELLENCE v2.39</title>
+<title>SAT EXCELLENCE v2.40</title>
 <style>
 :root{--navy:#172554;--blue:#2563eb;--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#475569;--line:#d7deea;--green:#15803d;--red:#b91c1c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -282,6 +282,20 @@ body{line-height:var(--reading-line-height,1.5)}
    <button class="secondary" type="button" onclick="exportPrivateQuestions()">Export my private file</button>
   </div>
   <p id="privateQuestionsStatus" class="muted" aria-live="polite">Only your own account's private questions are shown here. Student accounts have no transfer controls.</p>
+  <div id="privateBulkTransfer" class="card" style="display:none;margin-top:12px">
+   <label style="display:flex;align-items:center;gap:8px"><input id="privateSelectAll" type="checkbox" style="width:auto"> Select all private questions</label>
+   <p id="privateSelectionCount" class="muted">0 selected</p>
+   <div class="actions">
+    <button class="secondary" type="button" onclick="bulkAddPrivateQuestionsToAnnual()">Add ALL to Annual Collection</button>
+    <button class="primary" type="button" onclick="bulkAddPrivateQuestionsToOfficial()">Add ALL to Question Bank</button>
+   </div>
+   <div class="actions">
+    <button class="secondary" type="button" onclick="bulkAddSelectedPrivateQuestionsToAnnual()">Add Selected to Annual Collection</button>
+    <button class="secondary" type="button" onclick="bulkAddSelectedPrivateQuestionsToOfficial()">Add Selected to Question Bank</button>
+    <button class="secondary" type="button" onclick="clearPrivateQuestionSelection()">Clear selection</button>
+   </div>
+   <p class="muted">These are separate actions. Each transfer keeps the original private question. Questions without an examination year cannot be added to Annual Collections.</p>
+  </div>
  </div>
  <div id="privateQuestionsList"></div>
 </section>
@@ -1253,6 +1267,28 @@ document.getElementById('importFile').addEventListener('change',async e=>{
 
 let privateQuestionsCache=[];
 let privateQuestionsOwnerId=null;
+let privateQuestionSelection=new Set();
+function updatePrivateQuestionBulkUI(){
+ const panel=document.getElementById('privateBulkTransfer');
+ const allowed=privateQuestionTransferAllowed();
+ if(panel)panel.style.display=allowed&&privateQuestionsCache.length?'block':'none';
+ const selected=[...privateQuestionSelection].filter(id=>privateQuestionsCache.some(q=>q._privateId===id));
+ privateQuestionSelection=new Set(selected);
+ const count=document.getElementById('privateSelectionCount');
+ if(count)count.textContent=selected.length+' selected of '+privateQuestionsCache.length;
+ const all=document.getElementById('privateSelectAll');
+ if(all){all.checked=privateQuestionsCache.length>0&&selected.length===privateQuestionsCache.length;all.indeterminate=selected.length>0&&selected.length<privateQuestionsCache.length;}
+}
+function togglePrivateQuestionSelection(id,checked){
+ if(checked)privateQuestionSelection.add(id);else privateQuestionSelection.delete(id);
+ updatePrivateQuestionBulkUI();
+}
+function clearPrivateQuestionSelection(){privateQuestionSelection.clear();renderPrivateQuestions();}
+function setAllPrivateQuestionSelection(checked){
+ privateQuestionSelection=checked?new Set(privateQuestionsCache.map(q=>q._privateId)):new Set();
+ renderPrivateQuestions();
+}
+function selectedPrivateQuestionIds(){return [...privateQuestionSelection].filter(id=>privateQuestionsCache.some(q=>q._privateId===id));}
 function cleanPrivateQuestion(q){
  const out={...q};delete out._privateId;delete out.created_at;delete out.updated_at;delete out.owner_id;return out;
 }
@@ -1286,13 +1322,14 @@ async function loadPrivateQuestions(){
  if(!privateQuestionAccountAllowed()){privateQuestionsCache=[];privateQuestionsOwnerId=null;renderPrivateQuestions();return false;}
  if(!satSupabase||!navigator.onLine){privateQuestionMessage('Connect to the internet to load your account’s private questions.',true);return false;}
  const ownerId=satCurrentUser.id;
- if(privateQuestionsOwnerId!==ownerId){privateQuestionsCache=[];privateQuestionsOwnerId=ownerId;renderPrivateQuestions();}
+ if(privateQuestionsOwnerId!==ownerId){privateQuestionsCache=[];privateQuestionSelection.clear();privateQuestionsOwnerId=ownerId;renderPrivateQuestions();}
  privateQuestionMessage('Loading your private questions…');
  try{
   const {data,error}=await satSupabase.from('private_questions').select('id,question_data,created_at,updated_at').eq('owner_id',ownerId).order('created_at',{ascending:false});
   if(error)throw error;
   if(satCurrentUser?.id!==ownerId)return false;
   privateQuestionsCache=(data||[]).map(row=>({...row.question_data,_privateId:row.id}));
+  privateQuestionSelection.clear();
   privateQuestionsOwnerId=ownerId;
   renderPrivateQuestions();
   privateQuestionMessage(privateQuestionsCache.length+' private question(s) loaded. This list contains only questions owned by your signed-in account.');
@@ -1331,6 +1368,7 @@ async function restorePrivateQuestionsFromBackup(items){
 function renderPrivateQuestions(){
  const list=document.getElementById('privateQuestionsList');if(!list)return;
  list.replaceChildren();
+ updatePrivateQuestionBulkUI();
  if(!privateQuestionAccountAllowed()){
   const empty=document.createElement('div');empty.className='card empty';empty.textContent='Sign in to see your own private questions.';list.append(empty);return;
  }
@@ -1379,6 +1417,12 @@ function renderPrivateQuestions(){
   });
   details.append(form);card.append(details);
   const actions=document.createElement('div');actions.className='actions';
+  if(privateQuestionTransferAllowed()){
+   const selectLabel=document.createElement('label');selectLabel.style.display='flex';selectLabel.style.alignItems='center';selectLabel.style.gap='8px';
+   const selectBox=document.createElement('input');selectBox.type='checkbox';selectBox.style.width='auto';selectBox.checked=privateQuestionSelection.has(q._privateId);
+   selectBox.addEventListener('change',()=>togglePrivateQuestionSelection(q._privateId,selectBox.checked));
+   selectLabel.append(selectBox,document.createTextNode('Select for bulk transfer'));actions.append(selectLabel);
+  }
   const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Delete';del.onclick=()=>deletePrivateQuestion(q._privateId);actions.append(del);
   if(privateQuestionTransferAllowed()){
    const annual=document.createElement('button');annual.type='button';annual.className='secondary';annual.textContent='Add to Annual Collection';annual.onclick=()=>addPrivateQuestionToAnnual(q._privateId);actions.append(annual);
@@ -1386,6 +1430,7 @@ function renderPrivateQuestions(){
   }
   card.append(actions);list.append(card);
  });
+ updatePrivateQuestionBulkUI();
 }
 async function deletePrivateQuestion(id){
  if(!privateQuestionAccountAllowed()||!satCurrentUser||!navigator.onLine)return;
@@ -1415,28 +1460,111 @@ function addPrivateQuestionToAnnual(id){
  if(!added){privateQuestionMessage('This question is already present in that annual collection, or the collection is locked.');return;}
  loadAnnualCollections(false);privateQuestionMessage('A copy was added to the private Annual Collection. The original private question remains in your private list.');switchTab('collections');
 }
-async function addPrivateQuestionToOfficial(id){
- if(!privateQuestionTransferAllowed()){alert('Only a non-student administrator with add_questions permission can add a question to the official Question Bank.');return;}
- if(!satSupabase||!satCurrentUser||!navigator.onLine){alert('Connect to the internet with an authorized administrator account first.');return;}
- const q=privateQuestionsCache.find(item=>item._privateId===id);if(!q)return;
- if(q.transferredToOfficial){alert('This private question is already marked as added to the official Question Bank.');return;}
- try{
-  const {data:officialRows,error:readError}=await satSupabase.from('questions').select('id,part,topic,year,question,options').eq('status','Verified');
-  if(readError)throw readError;
+async function transferPrivateQuestionBatch(ids){
+ if(!privateQuestionTransferAllowed()){throw new Error('Only an administrator with add_questions permission can transfer private questions.');}
+ if(!satSupabase||!satCurrentUser||!navigator.onLine)throw new Error('Connect to the internet with an authorized administrator account first.');
+ const ownerId=satCurrentUser.id;
+ const targets=privateQuestionsCache.filter(q=>ids.includes(q._privateId));
+ const result={added:0,duplicates:0,alreadyMarked:0,failed:0,markedFailed:0};
+ const {data:officialRows,error:readError}=await satSupabase.from('questions').select('id,part,topic,year,question,options').eq('status','Verified');
+ if(readError)throw readError;
+ const known=(officialRows||[]).slice();
+ for(const q of targets){
+  if(satCurrentUser?.id!==ownerId)throw new Error('The signed-in account changed during transfer. Please sign in again.');
+  if(q.transferredToOfficial){result.alreadyMarked++;continue;}
   const fingerprint=duplicateFingerprint(q,q.year);
-  const duplicate=(officialRows||[]).some(row=>String(row.id)===String(q.id)||duplicateFingerprint(row,row.year)===fingerprint);
-  if(duplicate){privateQuestionMessage('A matching question is already in the official Question Bank. Your private copy was kept.');return;}
-  const payload={id:String(q.id||uid()),part:q.part||'',topic:q.topic||'',year:q.year||'',difficulty:q.difficulty||null,question:q.question,options:q.options,answer:Number(q.answer),explanation:q.explanation||'',explanation_details:q.explanationDetails||{},status:'Verified',created_by:satCurrentUser.id};
+  const duplicate=known.some(row=>String(row.id)===String(q.id)||duplicateFingerprint(row,row.year)===fingerprint);
+  if(duplicate){result.duplicates++;continue;}
+  const payload={id:String(q.id||uid()),part:q.part||'',topic:q.topic||'',year:q.year||'',difficulty:q.difficulty||null,question:q.question,options:q.options,answer:Number(q.answer),explanation:q.explanation||'',explanation_details:q.explanationDetails||{},status:'Verified',created_by:ownerId};
   const {error}=await satSupabase.from('questions').insert(payload);
-  if(error)throw error;
+  if(error){result.failed++;continue;}
+  known.push(payload);
   const retained={...cleanPrivateQuestion(q),transferredToOfficial:true};
-  const {error:updateError}=await satSupabase.from('private_questions').update({question_data:retained,updated_at:new Date().toISOString()}).eq('id',id).eq('owner_id',satCurrentUser.id);
-  if(updateError)throw new Error('The official question was added, but the private copy could not be marked. Check the Question Bank before retrying.');
-  await loadPrivateQuestions();
-  if(window.loadSharedQuestions)await loadSharedQuestions();
-  privateQuestionMessage('Question added to the official Question Bank. The private original remains in your private list.');
+  const {error:updateError}=await satSupabase.from('private_questions').update({question_data:retained,updated_at:new Date().toISOString()}).eq('id',q._privateId).eq('owner_id',ownerId);
+  if(updateError)result.markedFailed++;else result.added++;
+ }
+ await loadPrivateQuestions();
+ if(window.loadSharedQuestions)await loadSharedQuestions();
+ return result;
+}
+function privateTransferSummary(result){
+ return result.added+' added; '+result.duplicates+' duplicate(s) skipped; '+result.alreadyMarked+' already marked; '+result.failed+' insertion failure(s); '+result.markedFailed+' private-copy marking failure(s).';
+}
+async function addPrivateQuestionToOfficial(id){
+ try{
+  const result=await transferPrivateQuestionBatch([id]);
+  privateQuestionMessage(privateTransferSummary(result));
+  if(result.failed||result.markedFailed)alert('Transfer finished with some errors. '+privateTransferSummary(result));
  }catch(err){alert('Could not add the question to the official bank: '+(err.message||'Unknown error'));}
 }
+async function bulkAddPrivateQuestionsToOfficial(){
+ const ids=privateQuestionsCache.map(q=>q._privateId);
+ if(!ids.length)return;
+ if(!confirm('Add all '+ids.length+' private questions to the official Question Bank? Duplicates will be skipped. Your private originals will remain.'))return;
+ await runBulkOfficialTransfer(ids);
+}
+async function bulkAddSelectedPrivateQuestionsToOfficial(){
+ const ids=selectedPrivateQuestionIds();
+ if(!ids.length){privateQuestionMessage('Select at least one private question first.');return;}
+ if(!confirm('Add the '+ids.length+' selected private question(s) to the official Question Bank? Duplicates will be skipped. Your private originals will remain.'))return;
+ await runBulkOfficialTransfer(ids);
+}
+async function runBulkOfficialTransfer(ids){
+ try{
+  privateQuestionMessage('Transferring questions to the official Question Bank…');
+  const result=await transferPrivateQuestionBatch(ids);
+  privateQuestionSelection.clear();
+  renderPrivateQuestions();
+  privateQuestionMessage('Question Bank bulk transfer complete: '+privateTransferSummary(result));
+ }catch(err){privateQuestionMessage('Bulk Question Bank transfer failed: '+(err.message||'Unknown error'),true);}
+}
+async function transferPrivateQuestionsToAnnual(ids){
+ if(!privateQuestionTransferAllowed())throw new Error('Only an administrator with add_questions permission can transfer private questions to Annual Collections.');
+ if(!window.saveCollectionDraftQuestion)throw new Error('Annual Collections are not available. Refresh the app and try again.');
+ const targets=privateQuestionsCache.filter(q=>ids.includes(q._privateId));
+ const result={added:0,duplicates:0,missingYear:0,locked:0,failed:0,pendingSync:0};
+ const years=new Set();
+ for(const q of targets){
+  const year=String(q.year||'').trim();
+  if(!year||year==='Not specified'){result.missingYear++;continue;}
+  const serverRow=(typeof collectionServerRows!=='undefined')?collectionServerRows.find(row=>String(row.exam_year)===year):null;
+  if(serverRow?.status==='published'){result.locked++;continue;}
+  try{
+   const copy={...cleanPrivateQuestion(q),status:'Draft'};
+   if(saveCollectionDraftQuestion(copy,{silent:true})){result.added++;years.add(year);}else result.duplicates++;
+  }catch(_){result.failed++;}
+ }
+ if(!navigator.onLine||!satSupabase||!satCurrentUser){result.pendingSync=years.size;}
+ else for(const year of years){
+  try{if(!(await syncCollectionDraftYear(year)))result.failed++;}catch(_){result.failed++;}
+ }
+ await loadAnnualCollections(false);
+ return result;
+}
+function annualTransferSummary(result){
+ return result.added+' added to device collection(s); '+result.duplicates+' duplicate(s) skipped; '+result.missingYear+' missing-year question(s) skipped; '+result.locked+' published-collection question(s) skipped; '+result.failed+' sync/processing failure(s); '+result.pendingSync+' year(s) waiting for internet sync.';
+}
+async function bulkAddPrivateQuestionsToAnnual(){
+ const ids=privateQuestionsCache.map(q=>q._privateId);if(!ids.length)return;
+ if(!confirm('Add all '+ids.length+' private questions to their matching Annual Collections? Questions without a year, duplicates, and already-published years will be skipped. Your private originals will remain.'))return;
+ await runBulkAnnualTransfer(ids);
+}
+async function bulkAddSelectedPrivateQuestionsToAnnual(){
+ const ids=selectedPrivateQuestionIds();
+ if(!ids.length){privateQuestionMessage('Select at least one private question first.');return;}
+ if(!confirm('Add the '+ids.length+' selected private question(s) to their matching Annual Collections? Questions without a year, duplicates, and already-published years will be skipped. Your private originals will remain.'))return;
+ await runBulkAnnualTransfer(ids);
+}
+async function runBulkAnnualTransfer(ids){
+ try{
+  privateQuestionMessage('Adding questions to Annual Collections…');
+  const result=await transferPrivateQuestionsToAnnual(ids);
+  privateQuestionSelection.clear();renderPrivateQuestions();
+  privateQuestionMessage('Annual Collection bulk transfer complete: '+annualTransferSummary(result));
+  switchTab('collections');
+ }catch(err){privateQuestionMessage('Bulk Annual Collection transfer failed: '+(err.message||'Unknown error'),true);}
+}
+document.getElementById('privateSelectAll')?.addEventListener('change',event=>setAllPrivateQuestionSelection(event.target.checked));
 
 document.getElementById('privateQuestionImportFile').addEventListener('change',async e=>{
  const file=e.target.files&&e.target.files[0];if(!file)return;
@@ -1504,7 +1632,7 @@ function satCan(permission){if(!satCurrentProfile)return false;if(satCurrentProf
 function requireBackupPermission(){if(!satCan('add_questions')){alert('Backup and restore are available only to administrators with question-management permission.');return false;}return true;}
 function applySATRoleUI(profile){const isStudent=profile.role==='student';const addAllowed=!isStudent&&satCan('add_questions');const editAllowed=satCan('edit_questions');const deleteAllowed=satCan('delete_questions');const reviewAllowed=satCan('review_submissions');const duplicateAllowed=profile.role==='main_admin'||(profile.role==='additional_admin'&&(addAllowed||editAllowed||deleteAllowed));
  const setTab=(name,visible)=>{const b=document.querySelector('nav [data-tab="'+name+'"]');if(b)b.style.display=visible?'':'none';const panel=document.getElementById(name);if(panel)panel.style.display=visible?'':'none';};
- setTab('add',addAllowed);setTab('collections',addAllowed);setTab('privateQuestions',isStudent||addAllowed);const privateHeading=document.querySelector('#privateQuestions h2');if(privateHeading)privateHeading.textContent=isStudent?'My Private Questions':'Private Questions';const localSyncButton=document.getElementById('syncLocalQuestionsBtn');if(localSyncButton)localSyncButton.style.display=addAllowed?'':'none';const settingsBackupActions=document.getElementById('settingsBackupActions');if(settingsBackupActions)settingsBackupActions.style.display=addAllowed?'':'none';const homeBackupCard=document.getElementById('homeBackupCard');if(homeBackupCard)homeBackupCard.style.display=addAllowed?'':'none';const settingsBackupHeading=document.getElementById('settingsBackupHeading');if(settingsBackupHeading)settingsBackupHeading.style.display=addAllowed?'':'none';const settingsBackupDescription=document.getElementById('settingsBackupDescription');if(settingsBackupDescription)settingsBackupDescription.style.display=addAllowed?'':'none';const backupPanel=document.getElementById('backupPanel');if(backupPanel&&!addAllowed)backupPanel.style.display='none';setTab('duplicates',duplicateAllowed);setTab('adminStudents',profile.role==='main_admin'||satCan('view_students'));setTab('adminManagement',profile.role==='main_admin');
+ setTab('add',addAllowed);setTab('collections',addAllowed||deleteAllowed);setTab('privateQuestions',isStudent||addAllowed);const privateHeading=document.querySelector('#privateQuestions h2');if(privateHeading)privateHeading.textContent=isStudent?'My Private Questions':'Private Questions';const localSyncButton=document.getElementById('syncLocalQuestionsBtn');if(localSyncButton)localSyncButton.style.display=addAllowed?'':'none';const settingsBackupActions=document.getElementById('settingsBackupActions');if(settingsBackupActions)settingsBackupActions.style.display=addAllowed?'':'none';const homeBackupCard=document.getElementById('homeBackupCard');if(homeBackupCard)homeBackupCard.style.display=addAllowed?'':'none';const settingsBackupHeading=document.getElementById('settingsBackupHeading');if(settingsBackupHeading)settingsBackupHeading.style.display=addAllowed?'':'none';const settingsBackupDescription=document.getElementById('settingsBackupDescription');if(settingsBackupDescription)settingsBackupDescription.style.display=addAllowed?'':'none';const backupPanel=document.getElementById('backupPanel');if(backupPanel&&!addAllowed)backupPanel.style.display='none';setTab('duplicates',duplicateAllowed);setTab('adminStudents',profile.role==='main_admin'||satCan('view_students'));setTab('adminManagement',profile.role==='main_admin');
  const submissionCards=document.querySelectorAll('#submissions > .card');if(submissionCards[1])submissionCards[1].style.display=reviewAllowed?'':'none';if(submissionCards[2])submissionCards[2].style.display=(isStudent||reviewAllowed)?'':'none';
  /* Home statistics remain visible; backup visibility uses the dedicated card ID above. */
  const exportAction=document.querySelector('#library .card .actions');if(exportAction)exportAction.style.display=isStudent?'none':'';

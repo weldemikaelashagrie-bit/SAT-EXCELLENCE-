@@ -116,7 +116,7 @@ async function loadAnnualCollections(showMessage = true) {
   const select = document.getElementById('collectionYearSelect');
   if (!select) return;
   const previous = select.value;
-  if (satSupabase && satCurrentUser && satCan('add_questions') && navigator.onLine) {
+  if (satSupabase && satCurrentUser && (satCan('add_questions') || satCan('delete_questions')) && navigator.onLine) {
     try {
       const {data, error} = await satSupabase.from('question_collections')
         .select('id,exam_year,questions,exam_completed,status,created_by,updated_at,ready_at,reviewed_at,published_at')
@@ -164,12 +164,21 @@ function renderSelectedCollection() {
   if (publish) publish.disabled = status !== 'reviewed' || !server || !satCan('add_questions');
   if (sync) sync.disabled = !year || status === 'published' || !satCan('add_questions');
   if (completed) completed.disabled = !year || status === 'published' || !satCan('add_questions');
+  const canDeletePublished = server?.status === 'published' && satCan('delete_questions');
   if (list) list.innerHTML = items.length ? items.map((question, index) =>
     '<article class="question"><div class="qhead"><span class="qnumber">' + (index + 1) +
     '</span><div class="qbody"><div class="qmeta">' + esc(question.part || '') + ' • ' + esc(question.topic || '') +
     ' • ' + esc(question.year || year) + '</div>' + (window.renderRichText ? window.renderRichText(question.question || '') : esc(question.question || '')) +
     '</div></div><div class="muted">' + (question.options || []).map((option, i) =>
-    String.fromCharCode(65 + i) + '. ' + esc(option)).join(' · ') + '</div></article>').join('') : 'No questions have been added to this year yet.';
+    String.fromCharCode(65 + i) + '. ' + esc(option)).join(' · ') + '</div>' +
+    (canDeletePublished && question.id ? '<div class="actions"><button type="button" class="danger" data-remove-published-question="' + esc(String(question.id)) + '">Remove from this annual collection</button></div>' : '') + '</article>').join('') : 'No questions have been added to this year yet.';
+  if (list && !list.dataset.removeHandlerBound) {
+    list.addEventListener('click', event => {
+      const button = event.target.closest('[data-remove-published-question]');
+      if (button) removePublishedCollectionQuestion(button.dataset.removePublishedQuestion);
+    });
+    list.dataset.removeHandlerBound = 'true';
+  }
 }
 async function syncSelectedCollection() {
   const year = document.getElementById('collectionYearSelect')?.value;
@@ -213,6 +222,29 @@ async function publishSelectedCollection() {
   } catch (error) { setCollectionMessage('Could not publish this collection: ' + (error.message || 'Unknown error'), 'error'); }
 }
 
+async function removePublishedCollectionQuestion(questionId) {
+  const year = document.getElementById('collectionYearSelect')?.value || '';
+  const row = collectionServerRows.find(item => String(item.exam_year) === String(year));
+  if (!satCurrentUser || !satCan('delete_questions') || !row || row.status !== 'published') {
+    setCollectionMessage('Only an administrator with delete_questions permission can remove a question from a published annual collection.', 'error');
+    return;
+  }
+  const question = (row.questions || []).find(item => String(item.id) === String(questionId));
+  if (!question) { setCollectionMessage('That question is no longer in the selected collection. Refresh and try again.', 'error'); return; }
+  if (!confirm('Remove this question from the published ' + year + ' Annual Collection? It will remain in the official Question Bank.')) return;
+  try {
+    const {data, error} = await satSupabase.rpc('remove_published_collection_question', {
+      target_collection_id: row.id,
+      target_question_id: String(questionId)
+    });
+    if (error) throw error;
+    await loadAnnualCollections(false);
+    setCollectionMessage('Question removed from the published annual collection. It remains in the official Question Bank. ' + data + ' question(s) remain in this collection.', 'success');
+  } catch (error) {
+    setCollectionMessage('Could not remove the question: ' + (error.message || 'Unknown error') + '. Confirm that the v2.40 SQL migration has been applied.', 'error');
+  }
+}
+
 document.getElementById('collectionYearSelect')?.addEventListener('change', renderSelectedCollection);
 document.getElementById('collectionExamCompleted')?.addEventListener('change', event => setCollectionExamCompleted(event.target.checked));
 window.addEventListener('online', () => { for (const year of Object.keys(collectionDrafts)) scheduleCollectionSync(year); });
@@ -226,4 +258,5 @@ window.loadAnnualCollections = loadAnnualCollections;
 window.syncSelectedCollection = syncSelectedCollection;
 window.reviewSelectedCollection = reviewSelectedCollection;
 window.publishSelectedCollection = publishSelectedCollection;
+window.removePublishedCollectionQuestion = removePublishedCollectionQuestion;
 window.setCollectionMessage = setCollectionMessage;
