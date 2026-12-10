@@ -129,6 +129,25 @@ body.dark-theme .home-quote{background:#3A2D16;color:#FDE68A;border-color:#D6A84
 body.dark-theme .exam-nav button,body.dark-theme .exam-review-list button{background:#1B2944;color:#F1F5F9;border-color:#52627C}
 body{line-height:var(--reading-line-height,1.5)}
 #libraryCount.library-count{display:block!important;visibility:visible!important;min-height:1em;margin:8px 0 12px;color:var(--muted)}
+
+/* SAT EXCELLENCE student tools */
+#satStudentTools{padding-bottom:22px}
+.sat-tool-card{background:var(--card,#fff);border:1px solid var(--line,#dce3ef);border-radius:16px;padding:16px;margin:12px 0}
+.sat-tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sat-tool-grid>*{min-width:0}
+.sat-tool-card input,.sat-tool-card select,.sat-tool-card textarea{width:100%;padding:11px;border:1px solid var(--line,#cbd5e1);border-radius:9px;background:var(--input,#fff);color:var(--text,inherit);margin:5px 0 10px}
+.sat-tool-btn{border:0;border-radius:9px;padding:10px 13px;background:#244b96;color:#fff;font-weight:700;margin:4px 4px 4px 0}
+.sat-tool-btn.alt{background:#e8eef9;color:#193b7c}.sat-tool-btn.gold{background:#e6ad31;color:#202b43}
+.sat-task{border:1px solid var(--line,#dce3ef);border-radius:11px;padding:11px;margin:8px 0;display:flex;gap:10px;align-items:flex-start}
+.sat-task.done{opacity:.65}.sat-task.done .sat-task-title{text-decoration:line-through}
+.sat-phase{border:1px solid var(--line,#dce3ef);border-radius:13px;padding:12px;margin:9px 0}
+.sat-levels{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}
+.sat-level{padding:9px 2px;border-radius:8px;border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;font-weight:700}
+.sat-level:disabled{opacity:.48}.sat-level.open{background:#e8efff;border-color:#8ba9e8}
+.sat-choice{display:block;text-align:left;width:100%;padding:12px;margin:8px 0;border:1px solid #cbd5e1;border-radius:10px;background:var(--card,#fff);color:var(--text,inherit)}
+.sat-choice.selected{border:2px solid #315eb0;background:#edf3ff}
+.sat-progress{height:9px;background:#e5eaf2;border-radius:20px;overflow:hidden}.sat-progress>i{display:block;height:100%;background:#d9a52c}
+@media(max-width:430px){.sat-tool-grid{grid-template-columns:1fr}.sat-levels{gap:4px}.sat-level{font-size:12px}}
 </style>
 </head>
 <body class="auth-locked">
@@ -194,6 +213,25 @@ body{line-height:var(--reading-line-height,1.5)}
   </div>
  </section>
 
+
+<section id="satStudentTools" class="panel">
+ <div class="sat-tool-card">
+  <h2>My To-Do List</h2><p class="muted">Plan study tasks, set deadlines and track what you complete.</p>
+  <form id="satTaskForm">
+   <label for="satTaskTitle">Task</label><input id="satTaskTitle" maxlength="120" required placeholder="e.g. Review quadratic equations">
+   <div class="sat-tool-grid"><div><label for="satTaskCategory">Subject</label><select id="satTaskCategory"><option>English</option><option>Mathematics</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>General study</option><option>Other</option></select></div><div><label for="satTaskDate">Deadline</label><input id="satTaskDate" type="date"></div></div>
+   <label for="satTaskNote">Notes (optional)</label><textarea id="satTaskNote" rows="2" maxlength="500" placeholder="What do you need to cover?"></textarea>
+   <button class="sat-tool-btn" type="submit" id="satTaskSave">Add task</button><button class="sat-tool-btn alt" type="button" id="satTaskCancel" hidden>Cancel edit</button>
+  </form>
+  <div class="sat-tool-grid"><div><strong id="satTaskCount">0</strong><div class="muted">Remaining</div></div><div><strong id="satTaskDone">0</strong><div class="muted">Completed</div></div></div>
+  <div id="satTaskList" aria-live="polite"></div>
+ </div>
+ <div class="sat-tool-card">
+  <h2>Champion Game</h2><p class="muted">Earn stars by mastering SAT questions. Each level contains 10 questions. You need at least 70% to pass.</p>
+  <div class="sat-tool-grid"><div><strong id="satGameStars">0</strong><div class="muted">Stars earned</div></div><div><strong id="satGamePassed">0 / 20</strong><div class="muted">Levels passed</div></div></div>
+  <div id="satGamePhases"></div><div id="satGamePlay" hidden></div>
+ </div>
+</section>
 <section id="adminStudents" class="panel">
  <div class="card">
   <h2>Student approvals</h2>
@@ -1022,7 +1060,7 @@ async function exportJSON(){
  if(!loaded){alert('The private questions could not be loaded. No incomplete backup was created.');return;}
  const privateQuestions=privateQuestionsCache.map(cleanPrivateQuestion);
  const activeExam=(()=>{try{return JSON.parse(localStorage.getItem(ACTIVE_EXAM_KEY)||'null')}catch(e){return null}})();
- const backup={app:'SAT EXCELLENCE',version:7,exported:new Date().toISOString(),questions,scores:scoreHistory,submissions,mistakes:mistakeIds,mistakeStats,bookmarks:bookmarkIds,collections:typeof collectionDrafts!=='undefined'?collectionDrafts:{},settings:typeof satUserSettings!=='undefined'?satUserSettings:{},activeExam,privateQuestions:privateQuestions};
+ const studentTools=window.satStudentToolsBackup?window.satStudentToolsBackup():{};const backup={app:'SAT EXCELLENCE',version:8,exported:new Date().toISOString(),questions,scores:scoreHistory,submissions,mistakes:mistakeIds,mistakeStats,bookmarks:bookmarkIds,collections:typeof collectionDrafts!=='undefined'?collectionDrafts:{},settings:typeof satUserSettings!=='undefined'?satUserSettings:{},activeExam,privateQuestions:privateQuestions,todoTasks:studentTools.tasks||[],championProgress:studentTools.champion||{levels:{}}};
  const text=JSON.stringify(backup,null,2);
  const area=document.getElementById('backupText');
  area.value=text;
@@ -1231,7 +1269,7 @@ document.getElementById('importFile').addEventListener('change',async e=>{
    if(!showImportPreview(plan,file.name)){document.getElementById('importStatus').textContent='Restore cancelled. No saved data was changed.';return;}
    let restoredPrivate=null;
    if(privateItems.length)restoredPrivate=await restorePrivateQuestionsFromBackup(privateItems);
-   try{applyImportPlan(plan);}
+   try{applyImportPlan(plan);if(isFullBackup&&window.satStudentToolsRestore)window.satStudentToolsRestore({tasks:backupData.todoTasks||[],champion:backupData.championProgress||{levels:{}}});
    catch(localError){
     if(restoredPrivate?.insertedIds?.length){
      const {error:rollbackError}=await satSupabase.from('private_questions').delete().eq('owner_id',satCurrentUser.id).in('id',restoredPrivate.insertedIds);
@@ -1936,5 +1974,108 @@ applyUserSettings();updateConnectionStatus();updateSignOutVisibility();
 </script>
 <script src="./collections.js"></script>
 <script src="./shared-data.js"></script>
+<script>
+
+(function(){
+'use strict';
+const TASK_KEY='sat_excellence_todo_v1', GAME_KEY='sat_excellence_champion_v1';
+const PHASES=[{name:'Foundation',level:'Easy'},{name:'Rising Champion',level:'Medium'},{name:'Expert Challenge',level:'Hard'},{name:'Master Champion',level:'Very hard'}];
+const $=id=>document.getElementById(id);
+const owner=()=>((typeof satCurrentUser!=='undefined'&&satCurrentUser?.id)||(typeof satCurrentProfile!=='undefined'&&(satCurrentProfile?.id||satCurrentProfile?.Username)))||'local-device';
+const scoped=k=>k+'_'+owner();
+const read=(k,def)=>{try{return JSON.parse(localStorage.getItem(scoped(k))||'null')??def}catch(_){return def}};
+const write=(k,v)=>localStorage.setItem(scoped(k),JSON.stringify(v));
+let tasks=read(TASK_KEY,[]),game=read(GAME_KEY,{levels:{},totalStars:0}),editing=null,activeGame=null,answers=[];
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function saveTasks(){write(TASK_KEY,tasks);renderTasks();}
+function renderTasks(){
+ if(!$('satTaskList'))return;
+ const remaining=tasks.filter(t=>!t.done).length;$('satTaskCount').textContent=remaining;$('satTaskDone').textContent=tasks.length-remaining;
+ const sorted=[...tasks].sort((a,b)=>(a.done-b.done)||(String(a.date||'9999').localeCompare(String(b.date||'9999'))));
+ $('satTaskList').innerHTML=sorted.length?sorted.map(t=>`<div class="sat-task ${t.done?'done':''}"><input aria-label="Mark complete" type="checkbox" data-task-check="${esc(t.id)}" ${t.done?'checked':''} style="width:auto;margin:3px"><div style="flex:1;min-width:0"><strong class="sat-task-title">${esc(t.title)}</strong><div class="muted">${esc(t.category)}${t.date?' • Due '+esc(t.date):''}</div>${t.note?`<div class="muted">${esc(t.note)}</div>`:''}<button class="sat-tool-btn alt" data-task-edit="${esc(t.id)}">Edit</button><button class="sat-tool-btn alt" data-task-delete="${esc(t.id)}">Delete</button></div></div>`).join(''):'<p class="muted">No tasks yet. Add your first study task above.</p>';
+}
+function resetTaskForm(){editing=null;$('satTaskForm').reset();$('satTaskSave').textContent='Add task';$('satTaskCancel').hidden=true;}
+$('satTaskForm')?.addEventListener('submit',e=>{e.preventDefault();const title=$('satTaskTitle').value.trim();if(!title)return;const data={title,category:$('satTaskCategory').value,date:$('satTaskDate').value,note:$('satTaskNote').value.trim()};if(editing){tasks=tasks.map(t=>t.id===editing?{...t,...data}:t)}else tasks.push({id:crypto.randomUUID?.()||String(Date.now())+Math.random(),...data,done:false,created:new Date().toISOString()});saveTasks();resetTaskForm();});
+$('satTaskCancel')?.addEventListener('click',resetTaskForm);
+$('satTaskList')?.addEventListener('click',e=>{const edit=e.target.closest('[data-task-edit]'),del=e.target.closest('[data-task-delete]');if(edit){const t=tasks.find(x=>x.id===edit.dataset.taskEdit);if(!t)return;editing=t.id;$('satTaskTitle').value=t.title;$('satTaskCategory').value=t.category;$('satTaskDate').value=t.date||'';$('satTaskNote').value=t.note||'';$('satTaskSave').textContent='Save changes';$('satTaskCancel').hidden=false;$('satTaskTitle').focus()}if(del){const t=tasks.find(x=>x.id===del.dataset.taskDelete);if(t&&confirm('Delete this task?')){tasks=tasks.filter(x=>x.id!==t.id);saveTasks();}}});
+$('satTaskList')?.addEventListener('change',e=>{const c=e.target.closest('[data-task-check]');if(c){tasks=tasks.map(t=>t.id===c.dataset.taskCheck?{...t,done:c.checked,completedAt:c.checked?new Date().toISOString():null}:t);saveTasks();}});
+function saveGame(){write(GAME_KEY,game);renderGame();}
+function levelKey(p,l){return p+'-'+l}
+function levelStars(p,l){return Number(game.levels[levelKey(p,l)]?.stars||0)}
+function isOpen(p,l){if(p===0&&l===0)return true;if(l>0)return !!game.levels[levelKey(p,l-1)]?.passed;return !!game.levels[levelKey(p-1,4)]?.passed;}
+function renderGame(){
+ if(!$('satGamePhases'))return;
+ const passed=Object.values(game.levels).filter(x=>x.passed).length;
+ $('satGameStars').textContent=Object.values(game.levels).reduce((n,x)=>n+(x.stars||0),0);$('satGamePassed').textContent=passed+' / 20';
+ $('satGamePhases').innerHTML=PHASES.map((p,pi)=>`<div class="sat-phase"><strong>${pi+1}. ${p.name}</strong><span class="muted"> — ${p.level}</span><div class="sat-levels">${Array.from({length:5},(_,li)=>{const done=game.levels[levelKey(pi,li)];const open=isOpen(pi,li);return `<button class="sat-level ${open?'open':''}" data-play="${pi}-${li}" ${open?'':'disabled'} aria-label="Phase ${pi+1}, level ${li+1}${done?.passed?', passed':''}">L${li+1}<br>${done?.stars?'★'.repeat(done.stars):open?'Start':'🔒'}</button>`}).join('')}</div></div>`).join('');
+}
+function sampleQuestions(p,l){
+ if(typeof questions==='undefined'||questions.length<10)return [];
+ const desired=['Easy','Medium','Hard','Very hard'][p];
+ let pool=questions.filter(q=>String(q.difficulty||'').toLowerCase()===desired.toLowerCase()&&['English','Maths','Mathematics'].includes(q.part));
+ let mixed=false;if(pool.length<10){pool=questions.filter(q=>['English','Maths','Mathematics'].includes(q.part));mixed=true;}
+ if(pool.length<10)return [];
+ const shuffled=[...pool].sort(()=>Math.random()-.5);return {items:shuffled.slice(0,10),mixed};
+}
+function startLevel(p,l){
+ const result=sampleQuestions(p,l);if(!result.items){alert('At least 10 SAT English or Mathematics questions are needed in the Question Bank. Add more questions before starting this level.');return;}
+ activeGame={p,l,items:result.items,mixed:result.mixed,index:0,correct:0,selected:null};answers=[];renderQuestion();
+}
+function renderQuestion(){
+ const box=$('satGamePlay');if(!box||!activeGame)return;const q=activeGame.items[activeGame.index];
+ box.hidden=false;box.innerHTML=`<hr><h3>${PHASES[activeGame.p].name} • Level ${activeGame.l+1}</h3><p class="muted">Question ${activeGame.index+1} of 10${activeGame.mixed?' • Mixed-difficulty question pool':''}</p><div class="sat-progress"><i style="width:${activeGame.index*10}%"></i></div><div class="sat-tool-card"><div>${q.question||''}</div>${(q.options||[]).map((o,i)=>`<button class="sat-choice ${activeGame.selected===i?'selected':''}" data-choice="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}</div><button class="sat-tool-btn" id="satGameNext" ${activeGame.selected===null?'disabled':''}>${activeGame.index===9?'Submit level':'Next question'}</button><button class="sat-tool-btn alt" id="satGameExit">Exit level</button>`;
+}
+function answerValue(q){const a=q.answer;if(typeof a==='number')return a;const s=String(a??'').trim().toUpperCase();if(/^[A-Z]$/.test(s))return s.charCodeAt(0)-65;const n=Number(s);return Number.isInteger(n)?n:-1;}
+function finishLevel(){
+ const score=activeGame.correct*10,passed=score>=70,stars=score>=90?3:score>=80?2:score>=70?1:0,key=levelKey(activeGame.p,activeGame.l),old=game.levels[key]||{};
+ game.levels[key]={passed:passed||old.passed===true,stars:Math.max(stars,old.stars||0),bestScore:Math.max(score,old.bestScore||0),attempts:(old.attempts||0)+1,lastScore:score,completedAt:new Date().toISOString()};
+ saveGame();$('satGamePlay').innerHTML=`<h3>${passed?'Level passed!':'Keep practising'}</h3><p>You scored <strong>${score}%</strong>.</p><p>${passed?'You earned '+stars+' star(s).':'You need at least 70% to unlock the next level. This level remains available to retry.'}</p><button class="sat-tool-btn" id="satGameClose">Back to levels</button>`;activeGame=null;
+}
+$('satGamePhases')?.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b){const [p,l]=b.dataset.play.split('-').map(Number);startLevel(p,l);}});
+$('satGamePlay')?.addEventListener('click',e=>{const choice=e.target.closest('[data-choice]');if(choice){activeGame.selected=Number(choice.dataset.choice);renderQuestion();return;}if(e.target.id==='satGameNext'){const q=activeGame.items[activeGame.index];if(activeGame.selected===answerValue(q))activeGame.correct++;if(activeGame.index===9){finishLevel();return;}activeGame.index++;activeGame.selected=null;renderQuestion();}if(e.target.id==='satGameExit'||e.target.id==='satGameClose'){$('satGamePlay').hidden=true;$('satGamePlay').innerHTML='';activeGame=null;}});
+function install(){
+ const nav=document.querySelector('nav');if(nav&&!document.querySelector('[data-tab="satStudentTools"]')){const b=document.createElement('button');b.type='button';b.dataset.tab='satStudentTools';b.textContent='My Learning';b.addEventListener('click',()=>window.switchTab('satStudentTools'));nav.appendChild(b);}
+ if(typeof window.switchTab==='function'&&!window.satStudentToolsSwitchWrapped){const old=window.switchTab;window.switchTab=function(id){old(id);if(id==='satStudentTools'){renderTasks();renderGame();}};window.satStudentToolsSwitchWrapped=true;}
+ renderTasks();renderGame();
+}
+window.satStudentToolsBackup=()=>({tasks:tasks,champion:game});
+window.satStudentToolsRestore=data=>{if(data&&Array.isArray(data.tasks))tasks=data.tasks;if(data&&data.champion&&typeof data.champion==='object')game=data.champion;saveTasks();saveGame();};
+window.addEventListener('sat:account-changed',()=>{tasks=read(TASK_KEY,[]);game=read(GAME_KEY,{levels:{},totalStars:0});renderTasks();renderGame();});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',install,{once:true});else install();
+})();
+
+</script>
+<script>
+
+(function(){
+const authBox=document.getElementById('authMessage');
+function msg(text,type){if(typeof window.authMessage==='function')window.authMessage(text,type);else if(authBox){authBox.className='auth-message '+type;authBox.textContent=text;}}
+const login=document.getElementById('loginForm');
+if(login&&!document.getElementById('satForgotLink')){
+ const link=document.createElement('button');link.type='button';link.id='satForgotLink';link.className='sat-tool-btn alt';link.textContent='Forgot password?';link.style.marginTop='10px';
+ login.appendChild(link);
+ const form=document.createElement('form');form.id='satRecoveryForm';form.hidden=true;form.innerHTML='<label for="satRecoveryEmail">Registered email address</label><input id="satRecoveryEmail" type="email" autocomplete="email" required><button class="sat-tool-btn" type="submit">Send recovery email</button><button class="sat-tool-btn alt" type="button" id="satRecoveryBack">Back to sign in</button>';
+ login.parentNode.insertBefore(form,login.nextSibling);
+ link.addEventListener('click',()=>{login.hidden=true;form.hidden=false;document.getElementById('satRecoveryEmail').value=document.getElementById('loginEmail').value.trim();});
+ document.getElementById('satRecoveryBack').addEventListener('click',()=>{form.hidden=true;login.hidden=false;});
+ form.addEventListener('submit',async e=>{e.preventDefault();const email=document.getElementById('satRecoveryEmail').value.trim();const btn=form.querySelector('[type=submit]');btn.disabled=true;try{if(!window.satSupabase)throw Error('Authentication is not ready. Refresh and try again.');const redirect=location.origin+location.pathname;const {error}=await window.satSupabase.auth.resetPasswordForEmail(email,{redirectTo:redirect});if(error)throw error;msg('If this address is registered, Supabase will send a password recovery link. Open it on this device to choose a new password.','success');}catch(err){msg(err.message||'Could not send the recovery email.','error');}finally{btn.disabled=false;}});
+}
+function recoveryMode(){
+ const hash=new URLSearchParams(location.hash.replace(/^#/,''));
+ const query=new URLSearchParams(location.search);
+ return hash.get('type')==='recovery'||query.get('type')==='recovery';
+}
+function showPasswordForm(){
+ if(document.getElementById('satSetNewPassword'))return;
+ const root=document.querySelector('.auth-card')||document.querySelector('.auth-screen');
+ if(!root)return;
+ const form=document.createElement('form');form.id='satSetNewPassword';form.className='sat-tool-card';form.innerHTML='<h3>Choose a new password</h3><label for="satNewPassword">New password (at least 8 characters)</label><input id="satNewPassword" type="password" minlength="8" autocomplete="new-password" required><label for="satNewPassword2">Confirm new password</label><input id="satNewPassword2" type="password" minlength="8" autocomplete="new-password" required><button class="sat-tool-btn" type="submit">Update password</button>';
+ root.appendChild(form);form.addEventListener('submit',async e=>{e.preventDefault();const a=document.getElementById('satNewPassword').value,b=document.getElementById('satNewPassword2').value;if(a.length<8)return msg('Use at least 8 characters.','error');if(a!==b)return msg('The passwords do not match.','error');const btn=form.querySelector('button');btn.disabled=true;try{if(typeof satSupabase==='undefined'||!satSupabase)throw Error('Authentication is not ready. Refresh and try again.');const {error}=await satSupabase.auth.updateUser({password:a});if(error)throw error;msg('Password updated successfully. You can now continue using your account.','success');history.replaceState(null,'',location.pathname+location.search);form.remove();}catch(err){msg(err.message||'Password update failed.','error');}finally{btn.disabled=false;}});
+}
+if(recoveryMode()){document.body.classList.add('auth-locked');setTimeout(showPasswordForm,350);}
+window.addEventListener('hashchange',()=>{if(recoveryMode())showPasswordForm();});
+})();
+
+</script>
 </body>
 </html>
