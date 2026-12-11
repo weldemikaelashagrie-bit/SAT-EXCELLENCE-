@@ -1269,7 +1269,7 @@ document.getElementById('importFile').addEventListener('change',async e=>{
    if(!showImportPreview(plan,file.name)){document.getElementById('importStatus').textContent='Restore cancelled. No saved data was changed.';return;}
    let restoredPrivate=null;
    if(privateItems.length)restoredPrivate=await restorePrivateQuestionsFromBackup(privateItems);
-   try{applyImportPlan(plan);if(isFullBackup&&window.satStudentToolsRestore)window.satStudentToolsRestore({tasks:backupData.todoTasks||[],champion:backupData.championProgress||{levels:{}}});
+   try{applyImportPlan(plan);if(isFullBackup&&window.satStudentToolsRestore)window.satStudentToolsRestore({tasks:backupData.todoTasks||[],champion:backupData.championProgress||{levels:{}}});}
    catch(localError){
     if(restoredPrivate?.insertedIds?.length){
      const {error:rollbackError}=await satSupabase.from('private_questions').delete().eq('owner_id',satCurrentUser.id).in('id',restoredPrivate.insertedIds);
@@ -2056,9 +2056,9 @@ if(login&&!document.getElementById('satForgotLink')){
  login.appendChild(link);
  const form=document.createElement('form');form.id='satRecoveryForm';form.hidden=true;form.innerHTML='<label for="satRecoveryEmail">Registered email address</label><input id="satRecoveryEmail" type="email" autocomplete="email" required><button class="sat-tool-btn" type="submit">Send recovery email</button><button class="sat-tool-btn alt" type="button" id="satRecoveryBack">Back to sign in</button>';
  login.parentNode.insertBefore(form,login.nextSibling);
- link.addEventListener('click',()=>{login.hidden=true;form.hidden=false;document.getElementById('satRecoveryEmail').value=document.getElementById('loginEmail').value.trim();});
- document.getElementById('satRecoveryBack').addEventListener('click',()=>{form.hidden=true;login.hidden=false;});
- form.addEventListener('submit',async e=>{e.preventDefault();const email=document.getElementById('satRecoveryEmail').value.trim();const btn=form.querySelector('[type=submit]');btn.disabled=true;try{if(!window.satSupabase)throw Error('Authentication is not ready. Refresh and try again.');const redirect=location.origin+location.pathname;const {error}=await window.satSupabase.auth.resetPasswordForEmail(email,{redirectTo:redirect});if(error)throw error;msg('If this address is registered, Supabase will send a password recovery link. Open it on this device to choose a new password.','success');}catch(err){msg(err.message||'Could not send the recovery email.','error');}finally{btn.disabled=false;}});
+ link.addEventListener('click',()=>{login.hidden=true;login.style.display='none';form.hidden=false;form.style.display='block';document.getElementById('satRecoveryEmail').value=document.getElementById('loginEmail').value.trim();});
+ document.getElementById('satRecoveryBack').addEventListener('click',()=>{form.hidden=true;form.style.display='none';login.hidden=false;login.style.display='block';});
+ form.addEventListener('submit',async e=>{e.preventDefault();const email=document.getElementById('satRecoveryEmail').value.trim();const btn=form.querySelector('[type=submit]');btn.disabled=true;try{if(typeof satSupabase==='undefined'||!satSupabase)throw Error('Authentication is not ready. Refresh and try again.');const redirect=location.origin+location.pathname;const {error}=await satSupabase.auth.resetPasswordForEmail(email,{redirectTo:redirect});if(error)throw error;msg('If this address is registered, Supabase will send a password recovery link. Open it on this device to choose a new password.','success');}catch(err){msg(err.message||'Could not send the recovery email.','error');}finally{btn.disabled=false;}});
 }
 function recoveryMode(){
  const hash=new URLSearchParams(location.hash.replace(/^#/,''));
